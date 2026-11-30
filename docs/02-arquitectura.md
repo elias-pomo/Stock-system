@@ -15,19 +15,20 @@ PostgreSQL (Neon)
 
 ## Stack
 
-| Capa          | Elección                                                                                     | Motivo                                                                                                        |
-| ------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Framework     | Next.js con App Router y TypeScript estricto                                                 | Frontend y backend en un solo proyecto                                                                        |
-| Base de datos | PostgreSQL en Neon                                                                           | Transacciones para venta y stock; consultas de reportes                                                       |
-| ORM           | Prisma                                                                                       | Esquema tipado y migraciones versionadas                                                                      |
-| Interfaz      | Tailwind CSS y shadcn/ui                                                                     | Componentes accesibles y editables                                                                            |
-| Validación    | Zod                                                                                          | Mismo esquema para formularios y servidor                                                                     |
-| Pruebas       | Vitest y Playwright                                                                          | Lógica y flujos completos                                                                                     |
-| Hosting       | Vercel: plan gratuito (Hobby) mientras no haya clientes; plan Pro al sumar el primer negocio | Camino más directo para Next.js. El plan gratuito no permite uso comercial (decidido 30/11/2026)              |
-| Autenticación | Better Auth 1.7                                                                              | Email y contraseña, límite de intentos y roles; la mantiene el mismo equipo que Auth.js (decidido 30/11/2026) |
-| Paquetes      | npm                                                                                          | Viene con Node; sin herramientas extra                                                                        |
+| Capa          | Elección                                                                                     | Motivo                                                                                                                                           |
+| ------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Framework     | Next.js con App Router y TypeScript estricto                                                 | Frontend y backend en un solo proyecto                                                                                                           |
+| Base de datos | PostgreSQL en Neon                                                                           | Transacciones para venta y stock; consultas de reportes                                                                                          |
+| ORM           | Prisma                                                                                       | Esquema tipado y migraciones versionadas                                                                                                         |
+| Interfaz      | Tailwind CSS y shadcn/ui                                                                     | Componentes accesibles y editables                                                                                                               |
+| Validación    | Zod                                                                                          | Mismo esquema para formularios y servidor                                                                                                        |
+| Pruebas       | Vitest y Playwright                                                                          | Lógica y flujos completos                                                                                                                        |
+| Hosting       | Vercel: plan gratuito (Hobby) mientras no haya clientes; plan Pro al sumar el primer negocio | Camino más directo para Next.js. El plan gratuito no permite uso comercial (decidido 30/11/2026)                                                 |
+| Autenticación | Better Auth 1.7                                                                              | Email y contraseña, límite de intentos y roles; la mantiene el mismo equipo que Auth.js (decidido 30/11/2026)                                    |
+| Excel         | `read-excel-file` (lectura) y `write-excel-file` (plantilla y exportaciones)                 | Livianas y mantenidas; se descartó ExcelJS (sin versiones desde 2023) y SheetJS (la versión de npm tiene fallas conocidas) (decidido 30/11/2026) |
+| Paquetes      | npm                                                                                          | Viene con Node; sin herramientas extra                                                                                                           |
 
-A definir en su fase (ver `06-pendientes.md`): gráficos, lectura de Excel.
+A definir en su fase (ver `06-pendientes.md`): gráficos.
 
 ## Multi-tenant
 

@@ -9,7 +9,7 @@
 - **Responsive.** La caja se diseña primero para PC (1280 px o más). El resto funciona desde 360 px.
 - **Idioma y formato.** Español rioplatense, pesos con punto de miles ($12.000), fechas `dd/mm/aaaa`.
 
-La identidad visual (colores, tipografías, logo) está pendiente: ver `06-pendientes.md`. Hasta definirla, usar los tokens por defecto de shadcn/ui, centralizados en un solo archivo de tema para poder cambiarlos de una vez.
+La identidad visual es propia y provisoria (ver `01-producto.md`): colores y tipografías centralizados en `src/styles/theme.css` para poder cambiarlos de una vez.
 
 ## Mapa de pantallas
 

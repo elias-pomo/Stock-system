@@ -4,15 +4,13 @@ Decisiones que todavía no tomó Elias. Claude Code no las resuelve por su cuent
 
 ## Decisiones abiertas
 
-| #   | Tema                         | Opción A (recomendada)                                               | Opción B                                              | Se necesita en                    |
-| --- | ---------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------- |
-| 1   | Nombre del sistema y dominio | Lo define Elias                                                      | Lo define Elias                                       | Fase 0 (textos), Fase 7 (dominio) |
-| 5   | Cómo se calcula el costo     | Costo de la última compra                                            | Promedio ponderado de las compras                     | Fase 3                            |
-| 6   | IVA                          | Precios finales con IVA incluido, sin discriminar                    | Guardar la alícuota por producto y discriminar        | Fase 2                            |
-| 7   | Redondeo en efectivo         | Sin redondeo                                                         | Redondeo configurable por negocio (a $10, $50 o $100) | Fase 4                            |
-| 8   | Modelo de cobro al negocio   | Abono mensual único                                                  | Planes según cantidad de usuarios o productos         | Fase 7                            |
-| 9   | Gráficos                     | Recharts                                                             | Otra librería que proponga Claude Code con su motivo  | Fase 6                            |
-| 10  | Lectura y escritura de Excel | La librería que proponga Claude Code en la fase, con una alternativa | —                                                     | Fase 2                            |
+| #   | Tema                         | Opción A (recomendada)    | Opción B                                              | Se necesita en                    |
+| --- | ---------------------------- | ------------------------- | ----------------------------------------------------- | --------------------------------- |
+| 1   | Nombre del sistema y dominio | Lo define Elias           | Lo define Elias                                       | Fase 0 (textos), Fase 7 (dominio) |
+| 5   | Cómo se calcula el costo     | Costo de la última compra | Promedio ponderado de las compras                     | Fase 3                            |
+| 7   | Redondeo en efectivo         | Sin redondeo              | Redondeo configurable por negocio (a $10, $50 o $100) | Fase 4                            |
+| 8   | Modelo de cobro al negocio   | Abono mensual único       | Planes según cantidad de usuarios o productos         | Fase 7                            |
+| 9   | Gráficos                     | Recharts                  | Otra librería que proponga Claude Code con su motivo  | Fase 6                            |
 
 Notas:
 
