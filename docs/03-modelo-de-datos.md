@@ -62,7 +62,7 @@ Las usa la librería de autenticación. Sus campos salen de `npx auth@1.7.29 gen
 - `priceCents` y `costCents` son precios finales con IVA incluido; no se discrimina el IVA en la v1 (decidido 30/11/2026).
 - `categoryId` es opcional (producto sin categoría).
 - Importación desde Excel: una fila con código de barras o código interno que ya existe en el negocio (o repetido en el archivo) se informa como error y no pisa el producto; una categoría que no existe se crea sola. Máximo 5000 filas y 4 MB por archivo.
-- `costCents` es el costo de la última compra en la v1 (ver pendientes: último costo o promedio ponderado).
+- `costCents` es el costo de la última compra.
 
 ### PriceChange
 
@@ -72,15 +72,16 @@ Historial de precios. `productId`, `oldPriceCents`, `newPriceCents`, `userId`.
 
 ### StockMovement
 
-`productId`, `branchId`, `type`, `quantity` (con signo), `stockAfter`, `reason`, `note`, `userId`, `saleId`, `purchaseId`.
+`productId`, `branchId`, `type`, `quantity` (con signo), `stockAfter`, `reason`, `note`, `userId`, `saleId` (Fase 4), `purchaseId`. Solo se agrega: nunca se edita ni se borra.
 
-| type       | Signo | Origen                      |
-| ---------- | ----- | --------------------------- |
-| INITIAL    | +     | Carga inicial o importación |
-| PURCHASE   | +     | Compra a proveedor          |
-| SALE       | −     | Venta                       |
-| SALE_VOID  | +     | Anulación de venta          |
-| ADJUSTMENT | + o − | Ajuste manual con motivo    |
+| type          | Signo | Origen                                      |
+| ------------- | ----- | ------------------------------------------- |
+| INITIAL       | +     | Carga inicial o importación                 |
+| PURCHASE      | +     | Compra a proveedor                          |
+| PURCHASE_VOID | −     | Anulación de compra (agregado en la Fase 3) |
+| SALE          | −     | Venta                                       |
+| SALE_VOID     | +     | Anulación de venta                          |
+| ADJUSTMENT    | + o − | Ajuste manual con motivo                    |
 
 Motivos de ajuste (`reason`): BREAKAGE, EXPIRED, THEFT, COUNT_DIFFERENCE, OTHER. En OTHER la nota es obligatoria.
 
@@ -92,13 +93,18 @@ Regla que se prueba: para cada producto, la suma de `quantity` de sus movimiento
 
 ### Purchase
 
-`supplierId`, `date`, `invoiceNumber` (opcional), `totalCents`, `userId`, `status` (CONFIRMED, VOIDED).
+`supplierId`, `date`, `invoiceNumber` (opcional), `totalCents`, `userId`, `status` (CONFIRMED, VOIDED), `voidReason`, `voidedAt`, `voidedById`.
+
+- Se guarda confirmada directamente: no hay borradores (decidido 30/11/2026).
+- `date` es la fecha de la factura (puede ser pasada, no futura); `totalCents` lo calcula el servidor.
 
 ### PurchaseItem
 
-`purchaseId`, `productId`, `quantity`, `unitCostCents`.
+`purchaseId`, `productId`, `quantity`, `unitCostCents`, `previousCostCents` (costo que tenía el producto antes de la compra).
 
-Confirmar una compra crea los movimientos PURCHASE y actualiza `costCents` de cada producto, en una transacción.
+Confirmar una compra crea los movimientos PURCHASE y actualiza `costCents` de cada producto, en una transacción. El costo es el de la última compra (pendiente #5 resuelto: opción A, 30/11/2026).
+
+Anular una compra, en una transacción: marca la compra como VOIDED con motivo, usuario y hora; crea movimientos PURCHASE_VOID; y vuelve cada producto a `previousCostCents`, salvo que después haya otra compra confirmada de ese producto (en ese caso queda el costo de la más nueva). Si el stock quedaría negativo porque ya se vendió parte, la anulación se bloquea y se pide un ajuste (supuesto a confirmar por Elias).
 
 ## Caja
 
