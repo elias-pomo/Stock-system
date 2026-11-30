@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { requirePageUser, requireSession } from "@/server/auth/session";
-import { listCategories } from "@/server/services/catalog";
+import { listCategories, suggestNextProductCode } from "@/server/services/catalog";
 
 import { ProductForm } from "../product-form";
 
@@ -22,11 +22,15 @@ export default function NewProductPage() {
 
 async function NewProductContent() {
   await requirePageUser(["ADMIN"]);
-  const categories = await listCategories(await requireSession());
+  const session = await requireSession();
+  const [categories, suggestedSku] = await Promise.all([
+    listCategories(session),
+    suggestNextProductCode(session),
+  ]);
   return (
     <Card>
       <CardContent>
-        <ProductForm categories={categories} />
+        <ProductForm categories={categories} suggestedSku={suggestedSku} />
       </CardContent>
     </Card>
   );
