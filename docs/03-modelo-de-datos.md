@@ -55,9 +55,10 @@ Las usa la librería de autenticación. Sus campos salen de `npx auth@1.7.29 gen
 
 ### Product
 
-`name`, `barcode` (opcional), `sku` (opcional), `categoryId`, `priceCents`, `costCents`, `stock`, `minStock`, `active`.
+`name`, `barcode` (opcional), `sku` (código interno), `categoryId`, `priceCents`, `costCents`, `stock`, `minStock`, `active`.
 
 - `barcode` y `sku` únicos por negocio cuando existen.
+- Código interno automático (decidido 30/11/2026): todo producto tiene `sku`. Si al crear, editar o importar se deja vacío, se asigna el siguiente de 5 dígitos del negocio (00001 a 99999): el mayor código de 5 dígitos existente más 1. Se calcula al guardar, con el negocio bloqueado dentro de la transacción, para que dos altas simultáneas no repitan número. Se puede escribir un código propio; si es de 5 dígitos, la numeración sigue después de él. Al llegar a 99999 se pide cargarlo a mano.
 - `stock` es un valor guardado para leer rápido. Solo lo modifica el servicio de stock, junto con un `StockMovement`. Hasta la Fase 3 los productos se crean con stock 0: el alta y la importación no cargan stock (decidido 30/11/2026).
 - `priceCents` y `costCents` son precios finales con IVA incluido; no se discrimina el IVA en la v1 (decidido 30/11/2026).
 - `categoryId` es opcional (producto sin categoría).

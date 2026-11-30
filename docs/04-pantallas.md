@@ -53,6 +53,15 @@ La identidad visual es propia y provisoria (ver `01-producto.md`): colores y tip
 | Configuración | `/admin/configuracion`      | Datos del negocio, ticket, reglas                       |
 | Auditoría     | `/admin/auditoria`          | Registro de acciones sensibles                          |
 
+Formulario de producto (alta y edición), en tres bloques: Identificación, Precio y Stock.
+
+- El código interno viene sugerido con el siguiente libre y se puede cambiar.
+- El Enter (lo manda el lector al final del código) pasa al campo siguiente; no guarda.
+- Categoría con búsqueda: si no existe, se crea ahí mismo con "Crear «nombre»".
+- Al salir del campo, avisa si el código de barras ya es de otro producto (no deja guardar) o si el nombre se repite (solo avisa).
+- Con costo y precio muestra la ganancia en pesos y en %; escribiendo un % sobre el costo, calcula el precio.
+- "Crear y cargar otro" guarda, limpia el formulario, mantiene la categoría y vuelve al nombre.
+
 ### Plataforma (Hawken)
 
 | Pantalla      | Ruta                        | Contenido                                              |
