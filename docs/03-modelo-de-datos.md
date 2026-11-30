@@ -1,0 +1,160 @@
+# 03 · Modelo de datos
+
+Punto de partida para `prisma/schema.prisma`. Los nombres de tablas y campos van en inglés. Toda tabla lleva `id`, `createdAt` y `updatedAt`; toda tabla de negocio lleva `businessId`.
+
+## Convenciones
+
+- **Dinero:** enteros en centavos (`priceCents`). $12.000 se guarda como `1200000`.
+- **Cantidades:** enteros.
+- **Fechas:** UTC en la base.
+- **Borrado:** productos, clientes, proveedores y usuarios no se borran: se desactivan (`active = false`).
+- **Snapshots:** la venta guarda copia de nombre, precio y costo de cada ítem.
+
+## Plataforma
+
+### Business
+
+Negocio cliente. `name`, `slug`, `status` (active, suspended), `timezone`, `currency` (ARS), `settings` (ver abajo), `ticketCounter`.
+
+Configuración por negocio:
+
+- `allowNegativeStock`: vender sin stock (por defecto, no).
+- `maxSellerDiscountPercent`: tope de descuento manual del vendedor.
+- `ticketHeader` y `ticketFooter`: textos del ticket.
+- `sessionTimeoutMinutes`.
+
+### Branch
+
+Sucursal. La v1 crea una por negocio (`isDefault = true`). `name`, `address`.
+
+### User
+
+`email` (único global), `name`, `passwordHash`, `role` (SUPERADMIN, ADMIN, SELLER), `businessId` (nulo para SUPERADMIN), `active`, `lastLoginAt`.
+
+### AuditLog
+
+`businessId`, `userId`, `action`, `entity`, `entityId`, `before`, `after` (JSON), `ip`, `createdAt`. Solo se agrega; nunca se edita ni se borra.
+
+## Catálogo
+
+### Category
+
+`name`, `active`. Nombre único por negocio.
+
+### Product
+
+`name`, `barcode` (opcional), `sku` (opcional), `categoryId`, `priceCents`, `costCents`, `stock`, `minStock`, `active`.
+
+- `barcode` y `sku` únicos por negocio cuando existen.
+- `stock` es un valor guardado para leer rápido. Solo lo modifica el servicio de stock, junto con un `StockMovement`.
+- `costCents` es el costo de la última compra en la v1 (ver pendientes: último costo o promedio ponderado).
+
+### PriceChange
+
+Historial de precios. `productId`, `oldPriceCents`, `newPriceCents`, `userId`.
+
+## Stock
+
+### StockMovement
+
+`productId`, `branchId`, `type`, `quantity` (con signo), `stockAfter`, `reason`, `note`, `userId`, `saleId`, `purchaseId`.
+
+| type       | Signo | Origen                      |
+| ---------- | ----- | --------------------------- |
+| INITIAL    | +     | Carga inicial o importación |
+| PURCHASE   | +     | Compra a proveedor          |
+| SALE       | −     | Venta                       |
+| SALE_VOID  | +     | Anulación de venta          |
+| ADJUSTMENT | + o − | Ajuste manual con motivo    |
+
+Motivos de ajuste (`reason`): BREAKAGE, EXPIRED, THEFT, COUNT_DIFFERENCE, OTHER. En OTHER la nota es obligatoria.
+
+Regla que se prueba: para cada producto, la suma de `quantity` de sus movimientos es igual a `Product.stock`.
+
+### Supplier
+
+`name`, `phone`, `taxId` (opcional), `notes`, `active`.
+
+### Purchase
+
+`supplierId`, `date`, `invoiceNumber` (opcional), `totalCents`, `userId`, `status` (CONFIRMED, VOIDED).
+
+### PurchaseItem
+
+`purchaseId`, `productId`, `quantity`, `unitCostCents`.
+
+Confirmar una compra crea los movimientos PURCHASE y actualiza `costCents` de cada producto, en una transacción.
+
+## Caja
+
+### CashSession
+
+Turno de caja de un usuario. `branchId`, `userId`, `openedAt`, `openingCents`, `closedAt`, `expectedCents`, `countedCents`, `differenceCents`, `closingNote`, `status` (OPEN, CLOSED).
+
+- Un usuario tiene como máximo una caja abierta.
+- `expectedCents` = apertura + ventas en efectivo + ingresos − retiros − devoluciones en efectivo.
+
+### CashMovement
+
+Ingreso o retiro de efectivo que no es venta. `cashSessionId`, `type` (IN, OUT), `amountCents`, `reason`, `userId`.
+
+## Ventas
+
+### Sale
+
+`ticketNumber` (correlativo por negocio), `cashSessionId`, `branchId`, `sellerId`, `customerId` (opcional), `subtotalCents`, `discountCents`, `totalCents`, `status` (COMPLETED, VOIDED), `voidedAt`, `voidedById`, `voidReason`.
+
+Reservados para ARCA, sin uso en la v1: `fiscalType`, `fiscalPointOfSale`, `fiscalNumber`, `cae`, `caeDueDate`.
+
+### SaleItem
+
+`saleId`, `productId`, `productName`, `quantity`, `unitPriceCents`, `unitCostCents`, `discountCents`, `promotionId` (opcional), `totalCents`.
+
+### Payment
+
+`saleId`, `method` (CASH, TRANSFER, DEBIT, CREDIT, QR, ACCOUNT), `amountCents`, `receivedCents` y `changeCents` (solo efectivo).
+
+- La suma de los pagos es igual a `Sale.totalCents`.
+- ACCOUNT exige `customerId` en la venta.
+
+## Clientes y cuenta corriente
+
+### Customer
+
+`name`, `phone`, `creditLimitCents`, `balanceCents`, `notes`, `active`.
+
+### AccountMovement
+
+`customerId`, `type` (CHARGE, PAYMENT, CHARGE_VOID), `amountCents`, `saleId` (opcional), `paymentMethod` (en pagos), `cashSessionId`, `userId`, `balanceAfterCents`.
+
+- `Customer.balanceCents` solo cambia junto con un `AccountMovement`.
+- Un cargo no puede dejar el saldo por encima del límite, salvo que lo autorice un admin.
+- Los pagos en efectivo de un cliente entran a la caja abierta de quien cobra.
+
+## Promociones
+
+### Promotion
+
+`name`, `type`, `scope` (PRODUCT, CATEGORY), `productId` o `categoryId`, `startsAt`, `endsAt`, `active`, más los parámetros del tipo:
+
+| type           | Parámetros                      | Ejemplo                         |
+| -------------- | ------------------------------- | ------------------------------- |
+| PERCENT        | `percent`                       | 10% en una categoría            |
+| QUANTITY_PRICE | `minQuantity`, `unitPriceCents` | Llevando 3 o más, $900 cada uno |
+| N_FOR_M        | `buyN`, `payM`                  | 2x1, 3x2                        |
+
+- Las promos se calculan en el servidor al confirmar la venta.
+- Si aplican dos promos al mismo ítem, se usa la que más le conviene al cliente. No se acumulan entre sí.
+- El descuento manual se aplica después de la promo y respeta el tope del vendedor.
+
+## Índices mínimos
+
+- `Product`: (`businessId`, `barcode`), (`businessId`, `sku`), (`businessId`, `name`).
+- `Sale`: (`businessId`, `createdAt`), (`businessId`, `sellerId`, `createdAt`), (`businessId`, `ticketNumber`) único.
+- `SaleItem`: (`productId`), (`saleId`).
+- `StockMovement`: (`businessId`, `productId`, `createdAt`).
+- `AccountMovement`: (`businessId`, `customerId`, `createdAt`).
+
+## Datos demo (`prisma/seed.ts`)
+
+Un negocio marcado como demo, con 1 admin, 2 vendedores, unas 8 categorías, unos 150 productos y 60 días de ventas generadas, para poder ver métricas con volumen. Todo inventado y con nombres genéricos; ningún dato de un negocio real.
