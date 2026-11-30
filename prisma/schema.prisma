@@ -38,9 +38,12 @@ model Business {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
-  branches  Branch[]
-  users     User[]
-  auditLogs AuditLog[]
+  branches     Branch[]
+  users        User[]
+  auditLogs    AuditLog[]
+  categories   Category[]
+  products     Product[]
+  priceChanges PriceChange[]
 
   @@map("business")
 }
@@ -78,10 +81,11 @@ model User {
   failedLoginCount Int       @default(0)
   lockedUntil      DateTime?
 
-  business  Business?  @relation(fields: [businessId], references: [id])
-  sessions  Session[]
-  accounts  Account[]
-  auditLogs AuditLog[]
+  business     Business?     @relation(fields: [businessId], references: [id])
+  sessions     Session[]
+  accounts     Account[]
+  auditLogs    AuditLog[]
+  priceChanges PriceChange[]
 
   @@index([businessId])
   @@map("user")
@@ -105,6 +109,69 @@ model AuditLog {
 
   @@index([businessId, createdAt])
   @@map("audit_log")
+}
+
+// ─── Catálogo ────────────────────────────────────────────────────────────────
+
+model Category {
+  id         String   @id @default(cuid())
+  businessId String
+  name       String
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  business Business  @relation(fields: [businessId], references: [id])
+  products Product[]
+
+  @@unique([businessId, name])
+  @@map("category")
+}
+
+// Precios finales con IVA incluido, en centavos (pendiente #6 resuelto: opción A).
+model Product {
+  id         String   @id @default(cuid())
+  businessId String
+  categoryId String?
+  name       String
+  barcode    String?
+  sku        String?
+  priceCents Int
+  costCents  Int      @default(0)
+  // Solo lo modifica el servicio de stock junto con un movimiento (Fase 3).
+  stock      Int      @default(0)
+  minStock   Int      @default(0)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  business     Business      @relation(fields: [businessId], references: [id])
+  category     Category?     @relation(fields: [categoryId], references: [id])
+  priceChanges PriceChange[]
+
+  // Únicos por negocio cuando existen (PostgreSQL permite varios NULL).
+  @@unique([businessId, barcode])
+  @@unique([businessId, sku])
+  @@index([businessId, name])
+  @@index([businessId, categoryId])
+  @@map("product")
+}
+
+model PriceChange {
+  id            String   @id @default(cuid())
+  businessId    String
+  productId     String
+  oldPriceCents Int
+  newPriceCents Int
+  userId        String
+  createdAt     DateTime @default(now())
+
+  business Business @relation(fields: [businessId], references: [id])
+  product  Product  @relation(fields: [productId], references: [id])
+  user     User     @relation(fields: [userId], references: [id])
+
+  @@index([businessId, productId, createdAt])
+  @@map("price_change")
 }
 
 // ─── Better Auth ─────────────────────────────────────────────────────────────
