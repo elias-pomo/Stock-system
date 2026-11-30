@@ -130,6 +130,7 @@ Transacción que marca la venta como anulada, crea movimientos de stock inversos
 - Antes de publicar el primer negocio real se pasa de Vercel Hobby a Vercel Pro.
 - Bases por entorno en Neon: la branch de producción para Vercel Production; la de desarrollo para local y para los deploys de prueba (Vercel Preview).
 - Las migraciones se aplican en cada deploy: `vercel.json` corre `npm run db:deploy` antes del build.
+- Región: las funciones corren en São Paulo (`gru1`, en `vercel.json`), la misma zona que la base de Neon (`sa-east-1`). En Washington (`iad1`) cada pedido tardaba unos 0,9 s; en `gru1`, unos 0,3 s (medido 30/11/2026).
 
 ## Preparado para después
 
