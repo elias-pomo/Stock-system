@@ -1,0 +1,11 @@
+// Esquema de la base. Las tablas se agregan desde la Fase 1 (ver docs/03-modelo-de-datos.md).
+// La URL de conexión no va acá: se configura en prisma.config.ts.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
