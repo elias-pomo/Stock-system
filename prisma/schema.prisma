@@ -47,6 +47,9 @@ model Business {
   stockMovements StockMovement[]
   suppliers      Supplier[]
   purchases      Purchase[]
+  cashSessions   CashSession[]
+  cashMovements  CashMovement[]
+  sales          Sale[]
 
   @@map("business")
 }
@@ -62,6 +65,8 @@ model Branch {
 
   business       Business        @relation(fields: [businessId], references: [id])
   stockMovements StockMovement[]
+  cashSessions   CashSession[]
+  sales          Sale[]
 
   @@index([businessId])
   @@map("branch")
@@ -93,6 +98,10 @@ model User {
   stockMovements  StockMovement[]
   purchases       Purchase[]
   voidedPurchases Purchase[]      @relation("PurchaseVoidedBy")
+  cashSessions    CashSession[]
+  cashMovements   CashMovement[]
+  sales           Sale[]          @relation("SaleSeller")
+  voidedSales     Sale[]          @relation("SaleVoidedBy")
 
   @@index([businessId])
   @@map("user")
@@ -157,6 +166,7 @@ model Product {
   priceChanges   PriceChange[]
   stockMovements StockMovement[]
   purchaseItems  PurchaseItem[]
+  saleItems      SaleItem[]
 
   // Únicos por negocio cuando existen (PostgreSQL permite varios NULL).
   @@unique([businessId, barcode])
@@ -216,6 +226,7 @@ model StockMovement {
   note       String?
   userId     String
   purchaseId String?
+  saleId     String?
   createdAt  DateTime          @default(now())
 
   business Business  @relation(fields: [businessId], references: [id])
@@ -223,6 +234,7 @@ model StockMovement {
   product  Product   @relation(fields: [productId], references: [id])
   user     User      @relation(fields: [userId], references: [id])
   purchase Purchase? @relation(fields: [purchaseId], references: [id])
+  sale     Sale?     @relation(fields: [saleId], references: [id])
 
   @@index([businessId, createdAt])
   @@index([businessId, productId, createdAt])
@@ -293,6 +305,166 @@ model PurchaseItem {
 
   @@index([purchaseId])
   @@map("purchase_item")
+}
+
+// ─── Caja ────────────────────────────────────────────────────────────────────
+
+enum CashSessionStatus {
+  OPEN
+  CLOSED
+}
+
+// Turno de caja de un usuario. Cada usuario tiene como máximo una caja abierta
+// (lo garantiza el servicio de caja con un bloqueo por usuario).
+model CashSession {
+  id              String            @id @default(cuid())
+  businessId      String
+  branchId        String
+  userId          String
+  status          CashSessionStatus @default(OPEN)
+  openedAt        DateTime          @default(now())
+  openingCents    Int
+  closedAt        DateTime?
+  // Se calculan al cerrar: esperado = apertura + ventas en efectivo + ingresos − retiros − devoluciones.
+  expectedCents   Int?
+  countedCents    Int?
+  differenceCents Int?
+  closingNote     String?
+
+  business  Business       @relation(fields: [businessId], references: [id])
+  branch    Branch         @relation(fields: [branchId], references: [id])
+  user      User           @relation(fields: [userId], references: [id])
+  movements CashMovement[]
+  sales     Sale[]
+
+  @@index([businessId, openedAt])
+  @@index([businessId, userId, status])
+  @@map("cash_session")
+}
+
+enum CashMovementType {
+  IN // ingreso de efectivo que no es venta
+  OUT // retiro de efectivo
+  REFUND // devolución en efectivo por anular una venta
+}
+
+// Solo se agrega: nunca se edita ni se borra. El monto siempre es positivo; el tipo da el signo.
+model CashMovement {
+  id            String           @id @default(cuid())
+  businessId    String
+  cashSessionId String
+  type          CashMovementType
+  amountCents   Int
+  reason        String
+  saleId        String?
+  userId        String
+  createdAt     DateTime         @default(now())
+
+  business    Business    @relation(fields: [businessId], references: [id])
+  cashSession CashSession @relation(fields: [cashSessionId], references: [id])
+  sale        Sale?       @relation(fields: [saleId], references: [id])
+  user        User        @relation(fields: [userId], references: [id])
+
+  @@index([cashSessionId])
+  @@index([businessId, createdAt])
+  @@map("cash_movement")
+}
+
+// ─── Ventas ──────────────────────────────────────────────────────────────────
+
+enum SaleStatus {
+  COMPLETED
+  VOIDED
+}
+
+// Las ventas no se borran ni se editan: se anulan con motivo (regla 5 de CLAUDE.md).
+model Sale {
+  id              String     @id @default(cuid())
+  businessId      String
+  branchId        String
+  cashSessionId   String
+  sellerId        String
+  // Correlativo por negocio.
+  ticketNumber    Int
+  // Lo genera el navegador por cada intento de cobro: un doble envío no crea dos ventas.
+  clientRequestId String
+  // Suma de los ítems ya con su descuento; discountCents es el descuento a toda la venta.
+  subtotalCents   Int
+  discountCents   Int        @default(0)
+  totalCents      Int
+  status          SaleStatus @default(COMPLETED)
+  voidedAt        DateTime?
+  voidedById      String?
+  voidReason      String?
+  createdAt       DateTime   @default(now())
+
+  // Reservados para ARCA (factura electrónica), sin uso en la v1.
+  fiscalType        String?
+  fiscalPointOfSale Int?
+  fiscalNumber      Int?
+  cae               String?
+  caeDueDate        DateTime?
+
+  business       Business        @relation(fields: [businessId], references: [id])
+  branch         Branch          @relation(fields: [branchId], references: [id])
+  cashSession    CashSession     @relation(fields: [cashSessionId], references: [id])
+  seller         User            @relation("SaleSeller", fields: [sellerId], references: [id])
+  voidedBy       User?           @relation("SaleVoidedBy", fields: [voidedById], references: [id])
+  items          SaleItem[]
+  payments       Payment[]
+  stockMovements StockMovement[]
+  cashMovements  CashMovement[]
+
+  @@unique([businessId, ticketNumber])
+  @@unique([businessId, clientRequestId])
+  @@index([businessId, createdAt])
+  @@index([cashSessionId])
+  @@map("sale")
+}
+
+// Precio y costo copiados al momento de la venta (regla 7 de CLAUDE.md).
+model SaleItem {
+  id             String @id @default(cuid())
+  saleId         String
+  productId      String
+  productName    String
+  quantity       Int
+  unitPriceCents Int
+  unitCostCents  Int
+  discountCents  Int    @default(0)
+  // quantity × unitPriceCents − discountCents
+  totalCents     Int
+
+  sale    Sale    @relation(fields: [saleId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([saleId])
+  @@index([productId])
+  @@map("sale_item")
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  DEBIT
+  CREDIT
+  QR
+  ACCOUNT // cuenta corriente (Fase 5)
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  saleId        String
+  method        PaymentMethod
+  amountCents   Int
+  // Solo efectivo: con cuánto pagó y el vuelto.
+  receivedCents Int?
+  changeCents   Int?
+
+  sale Sale @relation(fields: [saleId], references: [id])
+
+  @@index([saleId])
+  @@map("payment")
 }
 
 // ─── Better Auth ─────────────────────────────────────────────────────────────

@@ -24,6 +24,7 @@ const PERMISSIONS = {
   "sale.create": ["ADMIN", "SELLER"], // vender y cobrar
   "sale.discount": ["ADMIN", "SELLER"], // el tope del vendedor se valida en el servicio de venta
   "sale.void": ["ADMIN", "SELLER"], // el vendedor, solo propias y del día (ver canVoidSale)
+  "sale.viewAll": ["ADMIN"], // ventas y cierres de caja de todo el negocio
   "customer.credit": ["ADMIN", "SELLER"], // vender fiado y registrar pagos
   "customer.create": ["ADMIN", "SELLER"],
   "customer.edit": ["ADMIN"], // editar clientes y su límite de fiado
@@ -54,6 +55,8 @@ export type VoidableSale = {
   sellerId: string;
   /** La venta es del mismo día (en la zona horaria del negocio) */
   isFromToday: boolean;
+  /** La caja de la venta sigue abierta. Si ya cerró, solo anula el admin (decisión Fase 4). */
+  cashSessionOpen?: boolean;
 };
 
 export function canVoidSale(session: AppSession, sale: VoidableSale): boolean {
@@ -63,5 +66,5 @@ export function canVoidSale(session: AppSession, sale: VoidableSale): boolean {
   if (session.role === "ADMIN") {
     return true;
   }
-  return sale.sellerId === session.userId && sale.isFromToday;
+  return sale.sellerId === session.userId && sale.isFromToday && sale.cashSessionOpen !== false;
 }

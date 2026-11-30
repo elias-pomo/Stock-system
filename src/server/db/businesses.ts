@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { BusinessStatus } from "@/generated/prisma/client";
+import type { BusinessStatus, Prisma } from "@/generated/prisma/client";
 
 import type { DbClient } from "./audit";
 import { prisma } from "./client";
@@ -87,4 +87,20 @@ export async function getBusinessTimezone(businessId: string): Promise<string> {
     select: { timezone: true },
   });
   return business?.timezone ?? "America/Argentina/Tucuman";
+}
+
+/** Nombre, zona horaria y configuración del negocio (para la caja y el ticket). */
+export async function getBusinessProfile(businessId: string, db: DbClient = prisma) {
+  return db.business.findUnique({
+    where: { id: businessId },
+    select: { name: true, timezone: true, settings: true },
+  });
+}
+
+export async function updateBusinessSettings(
+  db: DbClient,
+  businessId: string,
+  settings: Prisma.InputJsonObject,
+) {
+  await db.business.update({ where: { id: businessId }, data: { settings } });
 }

@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Configuración de cada negocio, guardada en Business.settings (JSON). */
 export const businessSettingsSchema = z.object({
   allowNegativeStock: z.boolean().default(false),
-  maxSellerDiscountPercent: z.number().int().min(0).max(100).default(0),
+  maxSellerDiscountPercent: z.number().int().min(0).max(100).default(10),
   ticketHeader: z.string().max(500).default(""),
   ticketFooter: z.string().max(500).default(""),
   /** Cierre de sesión por inactividad. Por defecto 8 horas (un turno). */

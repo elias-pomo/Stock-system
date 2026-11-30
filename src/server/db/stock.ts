@@ -62,6 +62,7 @@ export async function createStockMovement(
     reason?: AdjustmentReason | null;
     note?: string | null;
     purchaseId?: string | null;
+    saleId?: string | null;
   },
 ) {
   return db.stockMovement.create({ data, select: { id: true } });

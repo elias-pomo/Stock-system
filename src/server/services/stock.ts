@@ -42,6 +42,7 @@ export async function applyStockChange(
     reason?: AdjustmentReason | null;
     note?: string | null;
     purchaseId?: string | null;
+    saleId?: string | null;
     allowNegative?: boolean;
     /** Mensaje si no alcanza el stock; recibe nombre y stock actual. */
     insufficientMessage?: (name: string, stock: number) => string;
@@ -76,6 +77,7 @@ export async function applyStockChange(
     reason: change.reason ?? null,
     note: change.note ?? null,
     purchaseId: change.purchaseId ?? null,
+    saleId: change.saleId ?? null,
   });
   return { stockAfter: result.stockAfter };
 }
