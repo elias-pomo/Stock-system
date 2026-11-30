@@ -104,7 +104,7 @@ Regla que se prueba: para cada producto, la suma de `quantity` de sus movimiento
 
 Confirmar una compra crea los movimientos PURCHASE y actualiza `costCents` de cada producto, en una transacción. El costo es el de la última compra (pendiente #5 resuelto: opción A, 30/11/2026).
 
-Anular una compra, en una transacción: marca la compra como VOIDED con motivo, usuario y hora; crea movimientos PURCHASE_VOID; y vuelve cada producto a `previousCostCents`, salvo que después haya otra compra confirmada de ese producto (en ese caso queda el costo de la más nueva). Si el stock quedaría negativo porque ya se vendió parte, la anulación se bloquea y se pide un ajuste (supuesto a confirmar por Elias).
+Anular una compra, en una transacción: marca la compra como VOIDED con motivo, usuario y hora; crea movimientos PURCHASE_VOID; y vuelve cada producto a `previousCostCents`, salvo que después haya otra compra confirmada de ese producto (en ese caso queda el costo de la más nueva). Si el stock quedaría negativo porque ya se vendió parte, la anulación se bloquea y se pide un ajuste: el stock nunca queda negativo (confirmado 30/11/2026).
 
 ## Caja
 
