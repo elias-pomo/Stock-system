@@ -10,7 +10,7 @@ const INSTRUCTIONS = [
   "1. Cargá un producto por fila en la hoja Productos, debajo de los títulos. No cambies los títulos.",
   "2. Nombre y Precio son obligatorios. El resto de las columnas es opcional.",
   "3. Precio y Costo van en pesos, con IVA incluido. Podés escribir 1234,50 o 1234.50.",
-  "4. Código de barras y Código interno no se pueden repetir dentro de tu negocio.",
+  "4. Código de barras y Código interno no se pueden repetir dentro de tu negocio. Si dejás vacío el Código interno, se asigna solo el siguiente (00001, 00002…).",
   "5. Si la Categoría no existe, se crea sola al importar.",
   "6. Stock inicial es la cantidad que tenés hoy. Si lo dejás vacío, el producto arranca en 0.",
   `7. Máximo ${MAX_IMPORT_ROWS} productos por archivo.`,

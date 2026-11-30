@@ -1,6 +1,7 @@
 import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
+import { AUTO_CODES_EXHAUSTED_MESSAGE, nextAutoCode } from "@/lib/product-code";
 import { AppError, NotFoundError } from "@/server/auth/errors";
 import { assertCan, can } from "@/server/auth/permissions";
 import type { AppSession } from "@/server/auth/types";
@@ -11,21 +12,26 @@ import {
   findCategory,
   findCategoryByName,
   findCodeConflict,
+  findLastAutoCode,
+  findProductByName,
   findProductWithCost,
   listCategories as listCategoryRows,
   listPriceChanges,
   listProducts as listProductRows,
+  lockProductCodes,
   PAGE_SIZE,
   updateCategoryRow,
   updateProductRow,
   type ProductRow,
   type ProductWithCostRow,
 } from "@/server/db/catalog";
+import type { DbClient } from "@/server/db/audit";
 import { inTransaction } from "@/server/db/transaction";
 import {
   createCategorySchema,
   createProductSchema,
   listProductsSchema,
+  productHintsSchema,
   setActiveSchema,
   updateCategorySchema,
   updateProductSchema,
@@ -190,14 +196,51 @@ function translateUniqueError(error: unknown): never {
   throw error;
 }
 
+/**
+ * Asigna el siguiente código automático dentro de la transacción, con el negocio bloqueado
+ * para que dos altas simultáneas no reciban el mismo número.
+ */
+async function assignAutoCode(tx: DbClient, businessId: string): Promise<string> {
+  await lockProductCodes(tx, businessId);
+  const code = nextAutoCode(await findLastAutoCode(businessId, tx));
+  if (!code) throw new AppError(AUTO_CODES_EXHAUSTED_MESSAGE);
+  return code;
+}
+
+/** Código que se propone en el formulario de alta (puede quedar viejo: al guardar se recalcula). */
+export async function suggestNextProductCode(session: AppSession): Promise<string | null> {
+  assertCan(session, "product.manage");
+  const { businessId } = requireBusiness(session);
+  return nextAutoCode(await findLastAutoCode(businessId));
+}
+
+/** Avisos en vivo del formulario: código de barras ya usado y nombre repetido. */
+export async function getProductHints(session: AppSession, input: unknown) {
+  assertCan(session, "product.manage");
+  const { businessId } = requireBusiness(session);
+  const { name, barcode, productId } = productHintsSchema.parse(input);
+  const exclude = productId || undefined;
+  const [barcodeConflict, sameName] = await Promise.all([
+    barcode ? findCodeConflict(businessId, { barcode, sku: null }, exclude) : null,
+    name.length >= 2 ? findProductByName(businessId, name, exclude) : null,
+  ]);
+  return {
+    barcodeOwner: barcodeConflict?.name ?? null,
+    sameName: sameName?.name ?? null,
+  };
+}
+
 export async function createProduct(session: AppSession, input: unknown) {
   assertCan(session, "product.manage");
   const { businessId, userId } = requireBusiness(session);
-  const { initialStock, ...fields } = createProductSchema.parse(input);
-  await assertValidRelations(businessId, fields);
+  const { initialStock, suggestedSku, ...fields } = createProductSchema.parse(input);
+  // Vacío o igual al sugerido: el código lo asigna el sistema al guardar.
+  const autoCode = !fields.sku || fields.sku === suggestedSku;
+  await assertValidRelations(businessId, autoCode ? { ...fields, sku: null } : fields);
 
   return inTransaction(async (tx) => {
-    const product = await createProductRow(tx, businessId, toProductData(fields));
+    const sku = autoCode ? await assignAutoCode(tx, businessId) : fields.sku;
+    const product = await createProductRow(tx, businessId, { ...toProductData(fields), sku });
     if (initialStock > 0) {
       await applyStockChange(
         tx,
@@ -216,6 +259,7 @@ export async function createProduct(session: AppSession, input: unknown) {
           name: product.name,
           priceCents: product.priceCents,
           barcode: product.barcode,
+          sku: product.sku,
           initialStock,
         },
       },
@@ -236,6 +280,8 @@ export async function updateProduct(session: AppSession, input: unknown) {
 
   const data = toProductData(fields);
   await inTransaction(async (tx) => {
+    // Si se borró el código interno, se asigna el siguiente: todo producto tiene uno.
+    if (!data.sku) data.sku = await assignAutoCode(tx, businessId);
     await updateProductRow(tx, businessId, productId, data);
     if (current.priceCents !== data.priceCents) {
       await createPriceChange(tx, businessId, {

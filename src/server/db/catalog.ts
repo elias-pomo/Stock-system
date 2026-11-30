@@ -211,6 +211,41 @@ export async function createProductRows(
   return count;
 }
 
+/**
+ * Bloquea la asignación de códigos automáticos del negocio hasta que termine la transacción.
+ * Así dos altas simultáneas nunca calculan el mismo "siguiente código".
+ */
+export async function lockProductCodes(db: DbClient, businessId: string) {
+  const key = `product-code:${businessId}`;
+  await db.$queryRaw`SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtext(${key}))) AS locked`;
+}
+
+/** Mayor código interno de 5 dígitos del negocio (0 si no hay ninguno). */
+export async function findLastAutoCode(businessId: string, db: DbClient = prisma) {
+  // El CASE evita convertir a número un código que no es de 5 dígitos.
+  const rows = await db.$queryRaw<{ last: number | null }[]>`
+    SELECT MAX(CASE WHEN sku ~ '^[0-9]{5}$' THEN sku::int END) AS last
+    FROM product
+    WHERE "businessId" = ${businessId}`;
+  return rows[0]?.last ?? 0;
+}
+
+/** Otro producto del negocio con el mismo nombre (sin distinguir mayúsculas). */
+export async function findProductByName(
+  businessId: string,
+  name: string,
+  excludeProductId?: string,
+) {
+  return prisma.product.findFirst({
+    where: {
+      businessId,
+      name: { equals: name, mode: "insensitive" },
+      ...(excludeProductId ? { NOT: { id: excludeProductId } } : {}),
+    },
+    select: { id: true, name: true },
+  });
+}
+
 /** Códigos ya usados en el negocio, para validar una importación sin consultar fila por fila. */
 export async function listUsedCodes(businessId: string) {
   const products = await prisma.product.findMany({

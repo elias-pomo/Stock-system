@@ -80,6 +80,15 @@ export const createProductSchema = productFieldsSchema.extend({
     .optional()
     .transform((value) => (value === undefined || value === "" ? 0 : Number(value)))
     .pipe(quantitySchema("El stock inicial")),
+  // Código que el formulario propuso. Si llega igual, se asigna el siguiente libre al guardar.
+  suggestedSku: optionalText(50, "El código sugerido"),
+});
+
+/** Avisos en vivo del formulario de producto (no guardan nada). */
+export const productHintsSchema = z.object({
+  name: z.string().trim().max(150).optional().default(""),
+  barcode: z.string().trim().max(50).optional().default(""),
+  productId: z.string().trim().max(50).optional().default(""),
 });
 
 export const updateProductSchema = productFieldsSchema.extend({

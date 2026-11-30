@@ -5,14 +5,22 @@ import { randomUUID } from "node:crypto";
 import { readSheet } from "read-excel-file/node";
 
 import { Prisma } from "@/generated/prisma/client";
+import {
+  AUTO_CODES_EXHAUSTED_MESSAGE,
+  formatAutoCode,
+  highestAutoCode,
+  MAX_AUTO_CODE,
+} from "@/lib/product-code";
 import { AppError } from "@/server/auth/errors";
 import { assertCan } from "@/server/auth/permissions";
 import type { AppSession } from "@/server/auth/types";
 import {
   createProductRows,
   ensureCategories,
+  findLastAutoCode,
   listCategories,
   listUsedCodes,
+  lockProductCodes,
 } from "@/server/db/catalog";
 import { createStockMovements, getDefaultBranchId } from "@/server/db/stock";
 import { inTransaction } from "@/server/db/transaction";
@@ -80,6 +88,26 @@ function summarize(parsed: { rows: ImportRow[]; errors: RowError[]; newCategorie
   };
 }
 
+/**
+ * Código interno de cada fila: el del archivo, o el siguiente automático si vino vacío.
+ * Sigue después del mayor código de 5 dígitos entre la base y el archivo, para no chocar.
+ */
+async function assignMissingCodes(
+  tx: Parameters<typeof lockProductCodes>[0],
+  businessId: string,
+  rows: ImportRow[],
+): Promise<(string | null)[]> {
+  if (rows.every((row) => row.sku)) return rows.map((row) => row.sku);
+  await lockProductCodes(tx, businessId);
+  let last = Math.max(
+    await findLastAutoCode(businessId, tx),
+    highestAutoCode(rows.map((row) => row.sku)),
+  );
+  const missing = rows.filter((row) => !row.sku).length;
+  if (last + missing > MAX_AUTO_CODE) throw new AppError(AUTO_CODES_EXHAUSTED_MESSAGE);
+  return rows.map((row) => row.sku ?? formatAutoCode(++last));
+}
+
 /** Lee y valida el archivo sin guardar nada: es la vista previa. */
 export async function previewProductImport(
   session: AppSession,
@@ -108,14 +136,15 @@ export async function importProducts(session: AppSession, file: File): Promise<I
       async (tx) => {
         const categoryIds = await ensureCategories(tx, businessId, parsed.newCategories);
         const branchId = await getDefaultBranchId(tx, businessId);
+        const skus = await assignMissingCodes(tx, businessId, parsed.rows);
         let count = 0;
         for (let i = 0; i < parsed.rows.length; i += INSERT_CHUNK) {
-          const chunk = parsed.rows.slice(i, i + INSERT_CHUNK).map((row) => ({
+          const chunk = parsed.rows.slice(i, i + INSERT_CHUNK).map((row, index) => ({
             id: randomUUID(),
             stock: row.initialStock,
             name: row.name,
             barcode: row.barcode,
-            sku: row.sku,
+            sku: skus[i + index] ?? null,
             categoryId: row.categoryName
               ? (categoryIds.get(row.categoryName.toLowerCase()) ?? null)
               : null,
