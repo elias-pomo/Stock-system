@@ -38,12 +38,15 @@ model Business {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
-  branches     Branch[]
-  users        User[]
-  auditLogs    AuditLog[]
-  categories   Category[]
-  products     Product[]
-  priceChanges PriceChange[]
+  branches       Branch[]
+  users          User[]
+  auditLogs      AuditLog[]
+  categories     Category[]
+  products       Product[]
+  priceChanges   PriceChange[]
+  stockMovements StockMovement[]
+  suppliers      Supplier[]
+  purchases      Purchase[]
 
   @@map("business")
 }
@@ -57,7 +60,8 @@ model Branch {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  business Business @relation(fields: [businessId], references: [id])
+  business       Business        @relation(fields: [businessId], references: [id])
+  stockMovements StockMovement[]
 
   @@index([businessId])
   @@map("branch")
@@ -81,11 +85,14 @@ model User {
   failedLoginCount Int       @default(0)
   lockedUntil      DateTime?
 
-  business     Business?     @relation(fields: [businessId], references: [id])
-  sessions     Session[]
-  accounts     Account[]
-  auditLogs    AuditLog[]
-  priceChanges PriceChange[]
+  business        Business?       @relation(fields: [businessId], references: [id])
+  sessions        Session[]
+  accounts        Account[]
+  auditLogs       AuditLog[]
+  priceChanges    PriceChange[]
+  stockMovements  StockMovement[]
+  purchases       Purchase[]
+  voidedPurchases Purchase[]      @relation("PurchaseVoidedBy")
 
   @@index([businessId])
   @@map("user")
@@ -145,9 +152,11 @@ model Product {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  business     Business      @relation(fields: [businessId], references: [id])
-  category     Category?     @relation(fields: [categoryId], references: [id])
-  priceChanges PriceChange[]
+  business       Business        @relation(fields: [businessId], references: [id])
+  category       Category?       @relation(fields: [categoryId], references: [id])
+  priceChanges   PriceChange[]
+  stockMovements StockMovement[]
+  purchaseItems  PurchaseItem[]
 
   // Únicos por negocio cuando existen (PostgreSQL permite varios NULL).
   @@unique([businessId, barcode])
@@ -172,6 +181,118 @@ model PriceChange {
 
   @@index([businessId, productId, createdAt])
   @@map("price_change")
+}
+
+// ─── Stock ───────────────────────────────────────────────────────────────────
+
+enum StockMovementType {
+  INITIAL // + carga inicial o importación
+  PURCHASE // + compra a proveedor
+  PURCHASE_VOID // − anulación de compra
+  SALE // − venta (Fase 4)
+  SALE_VOID // + anulación de venta (Fase 4)
+  ADJUSTMENT // + o − ajuste manual con motivo
+}
+
+enum AdjustmentReason {
+  BREAKAGE // rotura
+  EXPIRED // vencido
+  THEFT // robo o faltante
+  COUNT_DIFFERENCE // diferencia de conteo
+  OTHER // otro (nota obligatoria)
+}
+
+// Solo se agrega: nunca se edita ni se borra. La suma de quantity por producto = Product.stock.
+model StockMovement {
+  id         String            @id @default(cuid())
+  businessId String
+  branchId   String
+  productId  String
+  type       StockMovementType
+  // Con signo: positivo suma, negativo resta.
+  quantity   Int
+  stockAfter Int
+  reason     AdjustmentReason?
+  note       String?
+  userId     String
+  purchaseId String?
+  createdAt  DateTime          @default(now())
+
+  business Business  @relation(fields: [businessId], references: [id])
+  branch   Branch    @relation(fields: [branchId], references: [id])
+  product  Product   @relation(fields: [productId], references: [id])
+  user     User      @relation(fields: [userId], references: [id])
+  purchase Purchase? @relation(fields: [purchaseId], references: [id])
+
+  @@index([businessId, createdAt])
+  @@index([businessId, productId, createdAt])
+  @@map("stock_movement")
+}
+
+model Supplier {
+  id         String   @id @default(cuid())
+  businessId String
+  name       String
+  phone      String?
+  taxId      String?
+  notes      String?
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  business  Business   @relation(fields: [businessId], references: [id])
+  purchases Purchase[]
+
+  @@unique([businessId, name])
+  @@map("supplier")
+}
+
+enum PurchaseStatus {
+  CONFIRMED
+  VOIDED
+}
+
+model Purchase {
+  id            String         @id @default(cuid())
+  businessId    String
+  supplierId    String
+  // Fecha de la factura (puede ser pasada), en UTC.
+  date          DateTime
+  invoiceNumber String?
+  totalCents    Int
+  userId        String
+  status        PurchaseStatus @default(CONFIRMED)
+  voidReason    String?
+  voidedAt      DateTime?
+  voidedById    String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  business       Business        @relation(fields: [businessId], references: [id])
+  supplier       Supplier        @relation(fields: [supplierId], references: [id])
+  user           User            @relation(fields: [userId], references: [id])
+  voidedBy       User?           @relation("PurchaseVoidedBy", fields: [voidedById], references: [id])
+  items          PurchaseItem[]
+  stockMovements StockMovement[]
+
+  @@index([businessId, date])
+  @@map("purchase")
+}
+
+model PurchaseItem {
+  id                String @id @default(cuid())
+  purchaseId        String
+  productId         String
+  quantity          Int
+  unitCostCents     Int
+  // Costo que tenía el producto antes de esta compra: se restaura si se anula (decisión Fase 3).
+  previousCostCents Int
+
+  purchase Purchase @relation(fields: [purchaseId], references: [id])
+  product  Product  @relation(fields: [productId], references: [id])
+
+  @@index([purchaseId])
+  @@map("purchase_item")
 }
 
 // ─── Better Auth ─────────────────────────────────────────────────────────────

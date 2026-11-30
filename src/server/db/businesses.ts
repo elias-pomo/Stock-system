@@ -80,3 +80,11 @@ export async function setBusinessStatus(db: DbClient, businessId: string, status
     select: { id: true, status: true },
   });
 }
+
+export async function getBusinessTimezone(businessId: string): Promise<string> {
+  const business = await prisma.business.findUnique({
+    where: { id: businessId },
+    select: { timezone: true },
+  });
+  return business?.timezone ?? "America/Argentina/Tucuman";
+}
