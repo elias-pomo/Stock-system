@@ -30,6 +30,9 @@ export async function cleanupE2eData() {
       `DELETE FROM audit_log WHERE "businessId" IN (${businessIds}) OR "userId" IN (${userIds})`,
       pattern,
     );
+    await client.query(`DELETE FROM price_change WHERE "businessId" IN (${businessIds})`);
+    await client.query(`DELETE FROM product WHERE "businessId" IN (${businessIds})`);
+    await client.query(`DELETE FROM category WHERE "businessId" IN (${businessIds})`);
     await client.query(`DELETE FROM session WHERE "userId" IN (${userIds})`, pattern);
     await client.query(`DELETE FROM account WHERE "userId" IN (${userIds})`, pattern);
     await client.query(`DELETE FROM "user" WHERE id IN (${userIds})`, pattern);

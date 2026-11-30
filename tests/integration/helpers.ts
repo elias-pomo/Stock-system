@@ -40,6 +40,9 @@ export async function cleanup(businessIds: string[], userIds: string[] = []) {
   await prisma.auditLog.deleteMany({
     where: { OR: [{ businessId: { in: businessIds } }, { user: userFilter }] },
   });
+  await prisma.priceChange.deleteMany({ where: { businessId: { in: businessIds } } });
+  await prisma.product.deleteMany({ where: { businessId: { in: businessIds } } });
+  await prisma.category.deleteMany({ where: { businessId: { in: businessIds } } });
   await prisma.session.deleteMany({ where: { user: userFilter } });
   await prisma.account.deleteMany({ where: { user: userFilter } });
   await prisma.user.deleteMany({ where: userFilter });

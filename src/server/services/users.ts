@@ -19,13 +19,7 @@ import {
 import { changePasswordSchema, createSellerSchema, userIdSchema } from "@/server/validation/user";
 
 import { audit } from "./audit";
-
-function requireBusiness(session: AppSession): BusinessSession {
-  if (session.businessId === null) {
-    throw new ForbiddenError("Esta acción es para usuarios de un negocio.");
-  }
-  return session as BusinessSession;
-}
+import { requireBusiness } from "./context";
 
 export async function listUsers(session: AppSession): Promise<BusinessUser[]> {
   assertCan(session, "user.manage");
