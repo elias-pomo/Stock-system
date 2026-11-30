@@ -1,3 +1,7 @@
+import Link from "next/link";
+
+import { buttonVariants } from "@/components/ui/button";
+
 export default function HomePage() {
   return (
     <main className="dark relative isolate flex flex-1 flex-col overflow-hidden bg-background text-foreground">
@@ -31,6 +35,10 @@ export default function HomePage() {
         <p className="max-w-xl text-lg text-balance text-muted-foreground sm:text-xl">
           Stock, ventas y métricas para tu local, en un solo lugar y en tiempo real.
         </p>
+
+        <Link href="/login" className={buttonVariants({ size: "lg" })}>
+          Ingresar
+        </Link>
       </div>
 
       <footer className="pb-8 text-center font-mono text-xs text-muted-foreground">

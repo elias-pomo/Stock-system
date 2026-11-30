@@ -21,7 +21,8 @@
     "db:seed": "prisma db seed",
     "db:check": "tsx scripts/db-check.ts",
     "db:studio": "prisma studio",
-    "test:integration": "vitest run --config vitest.integration.config.mts"
+    "test:integration": "vitest run --config vitest.integration.config.mts",
+    "create-superadmin": "tsx scripts/create-superadmin.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

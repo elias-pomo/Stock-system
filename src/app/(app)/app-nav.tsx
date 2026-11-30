@@ -1,0 +1,58 @@
+import Link from "next/link";
+
+import { Button } from "@/components/ui/button";
+import type { Role } from "@/server/auth/types";
+import { requirePageUser } from "@/server/auth/session";
+
+import { signOutAction } from "./actions";
+
+const ROLE_LABEL: Record<Role, string> = {
+  SUPERADMIN: "Hawken",
+  ADMIN: "Administrador",
+  SELLER: "Vendedor",
+};
+
+type NavItem = { href: string; label: string };
+
+const NAV_BY_ROLE: Record<Role, NavItem[]> = {
+  SUPERADMIN: [{ href: "/negocios", label: "Negocios" }],
+  ADMIN: [
+    { href: "/inicio", label: "Inicio" },
+    { href: "/usuarios", label: "Usuarios" },
+  ],
+  SELLER: [{ href: "/inicio", label: "Inicio" }],
+};
+
+export async function AppNav() {
+  const user = await requirePageUser();
+
+  return (
+    <>
+      <nav aria-label="Menú principal" className="flex flex-1 items-center gap-1">
+        {NAV_BY_ROLE[user.role].map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+      <div className="flex items-center gap-3">
+        <div className="hidden text-right text-xs leading-tight sm:block">
+          <p className="font-medium">{user.name}</p>
+          <p className="text-muted-foreground">
+            {ROLE_LABEL[user.role]}
+            {user.businessName ? ` · ${user.businessName}` : ""}
+          </p>
+        </div>
+        <form action={signOutAction}>
+          <Button type="submit" variant="outline" size="sm">
+            Salir
+          </Button>
+        </form>
+      </div>
+    </>
+  );
+}
