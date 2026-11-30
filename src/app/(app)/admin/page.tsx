@@ -20,7 +20,7 @@ export default function AdminHomePage() {
 
 async function AdminHome() {
   const user = await requirePageUser(["ADMIN"]);
-  const alerts = await listStockAlerts(await requireSession());
+  const { items: alerts, total: alertCount } = await listStockAlerts(await requireSession());
 
   return (
     <div className="flex flex-col gap-6">
@@ -32,9 +32,9 @@ async function AdminHome() {
         <CardHeader>
           <CardTitle>Alertas de stock</CardTitle>
           <CardDescription>
-            {alerts.length === 0
+            {alertCount === 0
               ? "Todo en orden: no hay productos sin stock ni por debajo del mínimo."
-              : `${alerts.length} ${alerts.length === 1 ? "producto necesita" : "productos necesitan"} reposición.`}
+              : `${alertCount} ${alertCount === 1 ? "producto necesita" : "productos necesitan"} reposición.`}
           </CardDescription>
         </CardHeader>
         {alerts.length > 0 && (

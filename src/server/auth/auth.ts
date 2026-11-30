@@ -73,7 +73,8 @@ export const auth = betterAuth({
     storage: "database",
     customRules: {
       // Por IP: además del bloqueo por cuenta (5 intentos → 15 minutos).
-      [SIGN_IN_PATH]: { window: 60, max: 10 },
+      // AUTH_SIGNIN_LIMIT_PER_MINUTE solo se sube en las pruebas automáticas.
+      [SIGN_IN_PATH]: { window: 60, max: Number(process.env.AUTH_SIGNIN_LIMIT_PER_MINUTE) || 10 },
     },
   },
   advanced: {

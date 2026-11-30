@@ -118,16 +118,30 @@ export async function listStockMovements(businessId: string, filters: MovementFi
   return { items, total };
 }
 
-/** Productos activos sin stock, o con stock en el mínimo o debajo (si tienen mínimo cargado). */
+export const ALERTS_LIMIT = 200;
+
+/**
+ * Productos activos sin stock, o con stock en el mínimo o debajo (si tienen mínimo cargado).
+ * Devuelve hasta ALERTS_LIMIT productos (primero los de menos stock) y el total real.
+ */
 export async function listStockAlerts(businessId: string) {
-  return prisma.$queryRaw<{ id: string; name: string; stock: number; minStock: number }[]>`
-    SELECT id, name, stock, "minStock"
-    FROM product
-    WHERE "businessId" = ${businessId}
-      AND active = true
-      AND (stock <= 0 OR ("minStock" > 0 AND stock <= "minStock"))
-    ORDER BY stock ASC, name ASC
-    LIMIT 200`;
+  const [items, totals] = await Promise.all([
+    prisma.$queryRaw<{ id: string; name: string; stock: number; minStock: number }[]>`
+      SELECT id, name, stock, "minStock"
+      FROM product
+      WHERE "businessId" = ${businessId}
+        AND active = true
+        AND (stock <= 0 OR ("minStock" > 0 AND stock <= "minStock"))
+      ORDER BY stock ASC, name ASC
+      LIMIT ${ALERTS_LIMIT}`,
+    prisma.$queryRaw<{ total: bigint }[]>`
+      SELECT COUNT(*) AS total
+      FROM product
+      WHERE "businessId" = ${businessId}
+        AND active = true
+        AND (stock <= 0 OR ("minStock" > 0 AND stock <= "minStock"))`,
+  ]);
+  return { items, total: Number(totals[0]?.total ?? 0) };
 }
 
 /** Productos del negocio cuya suma de movimientos no coincide con su stock (debería ser vacío). */

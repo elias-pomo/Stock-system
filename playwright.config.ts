@@ -23,6 +23,7 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
-    env: { BETTER_AUTH_URL: baseURL },
+    // Las pruebas ingresan muchas veces desde la misma IP: se sube el límite solo acá.
+    env: { BETTER_AUTH_URL: baseURL, AUTH_SIGNIN_LIMIT_PER_MINUTE: "1000" },
   },
 });

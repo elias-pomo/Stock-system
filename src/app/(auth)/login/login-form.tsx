@@ -8,6 +8,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 
+function loginErrorMessage(status: number, message: string | undefined): string {
+  if (status === 401) return "El email o la contraseña no son correctos.";
+  // El límite por IP de Better Auth responde en inglés; el bloqueo por cuenta ya viene en español.
+  if (status === 429 && (!message || message.startsWith("Too many"))) {
+    return "Demasiados intentos desde esta conexión. Esperá un minuto y probá de nuevo.";
+  }
+  return message ?? "No pudimos ingresar. Probá de nuevo.";
+}
+
 export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -26,11 +35,7 @@ export function LoginForm() {
 
     if (signInError) {
       setPending(false);
-      setError(
-        signInError.status === 401
-          ? "El email o la contraseña no son correctos."
-          : (signInError.message ?? "No pudimos ingresar. Probá de nuevo."),
-      );
+      setError(loginErrorMessage(signInError.status, signInError.message));
       return;
     }
     router.replace("/inicio");

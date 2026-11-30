@@ -268,10 +268,12 @@ describe("alertas e invariante", () => {
       initialStock: "6",
     });
     let alerts = await listStockAlerts(admin);
-    expect(alerts.map((a) => a.id)).not.toContain(product.id);
+    expect(alerts.items.map((a) => a.id)).not.toContain(product.id);
+    const before = alerts.total;
     await adjustStock(admin, { productId: product.id, quantity: -1, reason: "BREAKAGE" });
     alerts = await listStockAlerts(admin);
-    expect(alerts.find((a) => a.id === product.id)).toMatchObject({ stock: 5, minStock: 5 });
+    expect(alerts.items.find((a) => a.id === product.id)).toMatchObject({ stock: 5, minStock: 5 });
+    expect(alerts.total).toBe(before + 1);
   });
 
   it("para todo producto, la suma de sus movimientos es igual a su stock", async () => {

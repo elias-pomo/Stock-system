@@ -58,7 +58,7 @@ async function StockContent({
     q: typeof params.q === "string" ? params.q : undefined,
     page: typeof params.pagina === "string" ? params.pagina : undefined,
   });
-  const [alerts, result] = await Promise.all([
+  const [{ items: alerts, total: alertCount }, result] = await Promise.all([
     listStockAlerts(session),
     onlyAlerts ? null : listProducts(session, filters),
   ]);
@@ -79,9 +79,9 @@ async function StockContent({
         <CardHeader>
           <CardTitle>Alertas de stock</CardTitle>
           <CardDescription>
-            {alerts.length === 0
+            {alertCount === 0
               ? "No hay productos sin stock ni por debajo del mínimo."
-              : `${alerts.length} ${alerts.length === 1 ? "producto está" : "productos están"} sin stock o en el mínimo.`}
+              : `${alertCount} ${alertCount === 1 ? "producto está" : "productos están"} sin stock o en el mínimo.${alertCount > alerts.length ? ` Se muestran los ${alerts.length} con menos stock.` : ""}`}
           </CardDescription>
         </CardHeader>
         {alerts.length > 0 && (
