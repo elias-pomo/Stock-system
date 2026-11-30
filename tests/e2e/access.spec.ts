@@ -41,13 +41,13 @@ async function logout(page: Page) {
 }
 
 test("una ruta protegida sin sesión manda a ingresar", async ({ page }) => {
-  await page.goto("/usuarios");
+  await page.goto("/admin/usuarios");
   await expect(page).toHaveURL(/\/login$/);
 });
 
 test("Hawken crea un negocio con su admin", async ({ page }) => {
   await login(page, E2E_HAWKEN.email, E2E_HAWKEN.password);
-  await expect(page).toHaveURL(/\/negocios$/);
+  await expect(page).toHaveURL(/\/plataforma$/);
   await expect(page.getByText("Nuevo negocio")).toBeVisible();
 
   const form = formWithButton(page, "Crear negocio");
@@ -65,7 +65,7 @@ test("Hawken crea un negocio con su admin", async ({ page }) => {
 
 test("el admin ingresa y crea un vendedor", async ({ page }) => {
   await login(page, admin.email, admin.password);
-  await expect(page).toHaveURL(/\/inicio$/);
+  await expect(page).toHaveURL(/\/admin$/);
   await page.getByRole("link", { name: "Usuarios" }).click();
   await expect(page.getByText("Nuevo vendedor")).toBeVisible();
 
@@ -82,20 +82,20 @@ test("el admin ingresa y crea un vendedor", async ({ page }) => {
 
 test("el vendedor no puede entrar a una ruta de admin", async ({ page }) => {
   await login(page, seller.email, seller.password);
-  await expect(page).toHaveURL(/\/inicio$/);
+  await expect(page).toHaveURL(/\/stock\/consulta$/);
   await expect(page.getByRole("link", { name: "Usuarios" })).toHaveCount(0);
 
-  await page.goto("/usuarios");
+  await page.goto("/admin/usuarios");
   await expect(page).toHaveURL(/\/sin-permiso$/);
   await expect(page.getByRole("heading", { name: "Sin permiso" })).toBeVisible();
 
-  await page.goto("/negocios");
+  await page.goto("/plataforma");
   await expect(page).toHaveURL(/\/sin-permiso$/);
 });
 
 test("un negocio suspendido no puede ingresar", async ({ page }) => {
   await login(page, E2E_HAWKEN.email, E2E_HAWKEN.password);
-  await expect(page).toHaveURL(/\/negocios$/);
+  await expect(page).toHaveURL(/\/plataforma$/);
   await expect(page.getByRole("cell", { name: business.slug })).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());
   await page

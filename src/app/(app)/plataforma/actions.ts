@@ -14,7 +14,7 @@ export async function createBusinessAction(
   try {
     const session = await requireSession();
     const { business, admin } = await createBusiness(session, Object.fromEntries(formData));
-    revalidatePath("/negocios");
+    revalidatePath("/plataforma");
     return { ok: true, message: `Listo: se creó "${business.name}" con el admin ${admin.email}.` };
   } catch (error) {
     return toActionError(error);
@@ -29,7 +29,7 @@ export async function setBusinessSuspendedAction(
     const session = await requireSession();
     const suspend = formData.get("suspend") === "true";
     await setBusinessSuspended(session, { businessId: formData.get("businessId") }, suspend);
-    revalidatePath("/negocios");
+    revalidatePath("/plataforma");
     return { ok: true };
   } catch (error) {
     return toActionError(error);

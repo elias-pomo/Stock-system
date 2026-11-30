@@ -14,7 +14,7 @@ export async function createSellerAction(
   try {
     const session = await requireSession();
     const seller = await createSeller(session, Object.fromEntries(formData));
-    revalidatePath("/usuarios");
+    revalidatePath("/admin/usuarios");
     return { ok: true, message: `Listo: ${seller.name} ya puede ingresar con ${seller.email}.` };
   } catch (error) {
     return toActionError(error);
@@ -29,7 +29,7 @@ export async function setUserActiveAction(
     const session = await requireSession();
     const active = formData.get("active") === "true";
     await setUserActive(session, { userId: formData.get("userId") }, active);
-    revalidatePath("/usuarios");
+    revalidatePath("/admin/usuarios");
     return { ok: true };
   } catch (error) {
     return toActionError(error);

@@ -15,12 +15,14 @@ const ROLE_LABEL: Record<Role, string> = {
 type NavItem = { href: string; label: string };
 
 const NAV_BY_ROLE: Record<Role, NavItem[]> = {
-  SUPERADMIN: [{ href: "/negocios", label: "Negocios" }],
+  SUPERADMIN: [{ href: "/plataforma", label: "Negocios" }],
   ADMIN: [
-    { href: "/inicio", label: "Inicio" },
-    { href: "/usuarios", label: "Usuarios" },
+    { href: "/admin", label: "Inicio" },
+    { href: "/admin/productos", label: "Productos" },
+    { href: "/admin/categorias", label: "Categorías" },
+    { href: "/admin/usuarios", label: "Usuarios" },
   ],
-  SELLER: [{ href: "/inicio", label: "Inicio" }],
+  SELLER: [{ href: "/stock/consulta", label: "Consulta de stock" }],
 };
 
 export async function AppNav() {
