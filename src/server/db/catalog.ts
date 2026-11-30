@@ -215,6 +215,21 @@ export async function listUsedCodes(businessId: string) {
   };
 }
 
+/** Crea las categorías que falten (por nombre) y devuelve un mapa nombre en minúsculas → id. */
+export async function ensureCategories(db: DbClient, businessId: string, names: string[]) {
+  if (names.length > 0) {
+    await db.category.createMany({
+      data: names.map((name) => ({ businessId, name })),
+      skipDuplicates: true,
+    });
+  }
+  const categories = await db.category.findMany({
+    where: { businessId },
+    select: { id: true, name: true },
+  });
+  return new Map(categories.map((c) => [c.name.toLowerCase(), c.id]));
+}
+
 // ─── Historial de precios ────────────────────────────────────────────────────
 
 export async function createPriceChange(

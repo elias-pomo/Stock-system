@@ -1,5 +1,5 @@
-import { createE2eHawken } from "./db";
+import { createE2eFixtures } from "./db";
 
 export default async function globalSetup() {
-  await createE2eHawken();
+  await createE2eFixtures();
 }

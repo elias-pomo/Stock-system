@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { Client } from "pg";
 
-import { E2E_DOMAIN, E2E_HAWKEN } from "./constants";
+import { E2E_CATALOG, E2E_DOMAIN, E2E_HAWKEN } from "./constants";
 
 // Playwright carga estos archivos como CommonJS y el cliente de Prisma 7 es ESM:
 // por eso la preparación de datos usa `pg` con SQL directo.
@@ -43,22 +43,44 @@ export async function cleanupE2eData() {
   });
 }
 
-export async function createE2eHawken() {
+async function insertUser(
+  client: Client,
+  user: { name: string; email: string; password: string },
+  role: "SUPERADMIN" | "ADMIN" | "SELLER",
+  businessId: string | null,
+) {
+  const userId = randomUUID();
+  await client.query(
+    `INSERT INTO "user" (id, name, email, "emailVerified", role, "businessId", "updatedAt")
+     VALUES ($1, $2, $3, true, $4, $5, now())`,
+    [userId, user.name, user.email, role, businessId],
+  );
+  await client.query(
+    `INSERT INTO account (id, "accountId", "providerId", "userId", password, "updatedAt")
+     VALUES ($1, $2, 'credential', $2, $3, now())`,
+    [randomUUID(), userId, await hashPassword(user.password)],
+  );
+}
+
+/** Crea el Hawken de prueba y un negocio con admin y vendedor para las pruebas del catálogo. */
+export async function createE2eFixtures() {
   await cleanupE2eData();
-  const passwordHash = await hashPassword(E2E_HAWKEN.password);
   await withClient(async (client) => {
-    const userId = randomUUID();
     await client.query("BEGIN");
+    await insertUser(client, E2E_HAWKEN, "SUPERADMIN", null);
+    const businessId = randomUUID();
     await client.query(
-      `INSERT INTO "user" (id, name, email, "emailVerified", role, "updatedAt")
-       VALUES ($1, $2, $3, true, 'SUPERADMIN', now())`,
-      [userId, E2E_HAWKEN.name, E2E_HAWKEN.email],
+      `INSERT INTO business (id, name, slug, settings, "updatedAt")
+       VALUES ($1, 'Catálogo E2E', $2, '{}', now())`,
+      [businessId, E2E_CATALOG.slug],
     );
     await client.query(
-      `INSERT INTO account (id, "accountId", "providerId", "userId", password, "updatedAt")
-       VALUES ($1, $2, 'credential', $2, $3, now())`,
-      [randomUUID(), userId, passwordHash],
+      `INSERT INTO branch (id, "businessId", name, "isDefault", "updatedAt")
+       VALUES ($1, $2, 'Principal', true, now())`,
+      [randomUUID(), businessId],
     );
+    await insertUser(client, E2E_CATALOG.admin, "ADMIN", businessId);
+    await insertUser(client, E2E_CATALOG.seller, "SELLER", businessId);
     await client.query("COMMIT");
   });
 }
