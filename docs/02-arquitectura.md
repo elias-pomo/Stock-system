@@ -127,6 +127,8 @@ Transacción que marca la venta como anulada, crea movimientos de stock inversos
 - Las migraciones se aplican de forma automática al publicar y nunca se editan una vez aplicadas.
 - Hosting en Vercel, conectado al repo de GitHub: cada push a `main` publica en producción y cada rama genera una URL de pruebas (preview).
 - Antes de publicar el primer negocio real se pasa de Vercel Hobby a Vercel Pro.
+- Bases por entorno en Neon: la branch de producción para Vercel Production; la de desarrollo para local y para los deploys de prueba (Vercel Preview).
+- Las migraciones se aplican en cada deploy: `vercel.json` corre `npm run db:deploy` antes del build.
 
 ## Preparado para después
 

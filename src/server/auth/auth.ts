@@ -36,8 +36,16 @@ function readEmail(body: unknown): string | null {
   return null;
 }
 
+// En Vercel, los deploys de prueba (preview) tienen URLs propias: se aceptan como origen.
+const vercelOrigins = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
+  .filter((host): host is string => Boolean(host))
+  .map((host) => `https://${host}`);
+
 export const auth = betterAuth({
   appName: "[NOMBRE]",
+  // Producción define BETTER_AUTH_URL; en preview se usa la URL del deploy.
+  baseURL: process.env.BETTER_AUTH_URL ?? vercelOrigins[0],
+  trustedOrigins: vercelOrigins,
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: {
     enabled: true,
