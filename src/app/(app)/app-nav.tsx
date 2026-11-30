@@ -20,6 +20,9 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { href: "/admin", label: "Inicio" },
     { href: "/admin/productos", label: "Productos" },
     { href: "/admin/categorias", label: "Categorías" },
+    { href: "/admin/stock", label: "Stock" },
+    { href: "/admin/compras", label: "Compras" },
+    { href: "/admin/proveedores", label: "Proveedores" },
     { href: "/admin/usuarios", label: "Usuarios" },
   ],
   SELLER: [{ href: "/stock/consulta", label: "Consulta de stock" }],
@@ -30,7 +33,10 @@ export async function AppNav() {
 
   return (
     <>
-      <nav aria-label="Menú principal" className="flex flex-1 items-center gap-1">
+      <nav
+        aria-label="Menú principal"
+        className="flex flex-1 [scrollbar-width:none] items-center gap-1 overflow-x-auto"
+      >
         {NAV_BY_ROLE[user.role].map((item) => (
           <Link
             key={item.href}
