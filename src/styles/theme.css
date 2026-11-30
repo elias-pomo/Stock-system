@@ -1,0 +1,111 @@
+/*
+ * Tema único de [NOMBRE]. Todos los colores, radios y fuentes salen de acá.
+ * Paleta PROVISORIA hasta definir la marca (ver docs/06-pendientes.md, #2).
+ *
+ * Idea: base de tinta azulada muy sobria + un violeta eléctrico como color principal
+ * y un verde menta ("volt") como acento puntual. Sobrio para trabajar todo el día,
+ * pero con un toque vivo y actual.
+ *
+ * Los colores están en OKLCH: luminosidad (0–1), croma (intensidad) y tono (0–360).
+ * Para ajustar la marca alcanza con cambiar los tonos 278 (violeta) y 165 (menta).
+ */
+
+:root {
+  --radius: 0.75rem;
+
+  /* Superficies */
+  --background: oklch(0.985 0.004 275);
+  --foreground: oklch(0.19 0.025 275);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.19 0.025 275);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.19 0.025 275);
+
+  /* Marca */
+  --primary: oklch(0.55 0.23 278);
+  --primary-foreground: oklch(0.99 0.005 278);
+  --accent: oklch(0.94 0.06 165);
+  --accent-foreground: oklch(0.3 0.08 165);
+  --volt: oklch(0.86 0.17 165);
+
+  /* Neutros */
+  --secondary: oklch(0.955 0.01 275);
+  --secondary-foreground: oklch(0.25 0.03 275);
+  --muted: oklch(0.955 0.01 275);
+  --muted-foreground: oklch(0.5 0.02 275);
+  --border: oklch(0.91 0.012 275);
+  --input: oklch(0.91 0.012 275);
+  --ring: oklch(0.55 0.23 278);
+
+  /* Estados */
+  --destructive: oklch(0.58 0.22 25);
+  --success: oklch(0.62 0.16 160);
+  --warning: oklch(0.75 0.16 70);
+
+  /* Gráficos */
+  --chart-1: oklch(0.55 0.23 278);
+  --chart-2: oklch(0.72 0.16 165);
+  --chart-3: oklch(0.7 0.13 220);
+  --chart-4: oklch(0.78 0.15 75);
+  --chart-5: oklch(0.65 0.2 340);
+
+  /* Menú lateral */
+  --sidebar: oklch(0.975 0.006 275);
+  --sidebar-foreground: oklch(0.19 0.025 275);
+  --sidebar-primary: oklch(0.55 0.23 278);
+  --sidebar-primary-foreground: oklch(0.99 0.005 278);
+  --sidebar-accent: oklch(0.94 0.02 278);
+  --sidebar-accent-foreground: oklch(0.25 0.03 275);
+  --sidebar-border: oklch(0.91 0.012 275);
+  --sidebar-ring: oklch(0.55 0.23 278);
+
+  /* Firma visual: degradé de marca, para usar con moderación */
+  --brand-gradient: linear-gradient(
+    120deg,
+    oklch(0.62 0.23 285) 0%,
+    oklch(0.7 0.15 230) 55%,
+    oklch(0.86 0.17 165) 100%
+  );
+}
+
+.dark {
+  --background: oklch(0.145 0.022 275);
+  --foreground: oklch(0.97 0.006 275);
+  --card: oklch(0.185 0.026 275);
+  --card-foreground: oklch(0.97 0.006 275);
+  --popover: oklch(0.185 0.026 275);
+  --popover-foreground: oklch(0.97 0.006 275);
+
+  --primary: oklch(0.7 0.19 280);
+  --primary-foreground: oklch(0.16 0.03 278);
+  --accent: oklch(0.3 0.07 165);
+  --accent-foreground: oklch(0.92 0.08 165);
+  --volt: oklch(0.86 0.17 165);
+
+  --secondary: oklch(0.24 0.028 275);
+  --secondary-foreground: oklch(0.97 0.006 275);
+  --muted: oklch(0.24 0.028 275);
+  --muted-foreground: oklch(0.7 0.02 275);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.7 0.19 280);
+
+  --destructive: oklch(0.68 0.19 22);
+  --success: oklch(0.74 0.15 160);
+  --warning: oklch(0.8 0.15 75);
+
+  --chart-1: oklch(0.7 0.19 280);
+  --chart-2: oklch(0.8 0.15 165);
+  --chart-3: oklch(0.75 0.12 220);
+  --chart-4: oklch(0.82 0.14 75);
+  --chart-5: oklch(0.72 0.18 340);
+
+  --sidebar: oklch(0.165 0.024 275);
+  --sidebar-foreground: oklch(0.97 0.006 275);
+  --sidebar-primary: oklch(0.7 0.19 280);
+  --sidebar-primary-foreground: oklch(0.16 0.03 278);
+  --sidebar-accent: oklch(0.24 0.028 275);
+  --sidebar-accent-foreground: oklch(0.97 0.006 275);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: oklch(0.7 0.19 280);
+}
