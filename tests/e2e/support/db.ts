@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { Client } from "pg";
 
-import { E2E_CATALOG, E2E_DOMAIN, E2E_HAWKEN } from "./constants";
+import { E2E_CATALOG, E2E_DOMAIN, E2E_HAWKEN, E2E_POS } from "./constants";
 
 // Playwright carga estos archivos como CommonJS y el cliente de Prisma 7 es ESM:
 // por eso la preparación de datos usa `pg` con SQL directo.
@@ -31,6 +31,12 @@ export async function cleanupE2eData() {
       pattern,
     );
     await client.query(`DELETE FROM stock_movement WHERE "businessId" IN (${businessIds})`);
+    await client.query(`DELETE FROM cash_movement WHERE "businessId" IN (${businessIds})`);
+    const saleIds = `SELECT id FROM sale WHERE "businessId" IN (${businessIds})`;
+    await client.query(`DELETE FROM payment WHERE "saleId" IN (${saleIds})`);
+    await client.query(`DELETE FROM sale_item WHERE "saleId" IN (${saleIds})`);
+    await client.query(`DELETE FROM sale WHERE "businessId" IN (${businessIds})`);
+    await client.query(`DELETE FROM cash_session WHERE "businessId" IN (${businessIds})`);
     await client.query(
       `DELETE FROM purchase_item WHERE "purchaseId" IN (SELECT id FROM purchase WHERE "businessId" IN (${businessIds}))`,
     );
@@ -66,27 +72,51 @@ async function insertUser(
      VALUES ($1, $2, 'credential', $2, $3, now())`,
     [randomUUID(), userId, await hashPassword(user.password)],
   );
+  return userId;
 }
 
-/** Crea el Hawken de prueba y un negocio con admin y vendedor para las pruebas del catálogo. */
+async function insertBusiness(client: Client, name: string, slug: string) {
+  const businessId = randomUUID();
+  const branchId = randomUUID();
+  await client.query(
+    `INSERT INTO business (id, name, slug, settings, "updatedAt")
+     VALUES ($1, $2, $3, '{}', now())`,
+    [businessId, name, slug],
+  );
+  await client.query(
+    `INSERT INTO branch (id, "businessId", name, "isDefault", "updatedAt")
+     VALUES ($1, $2, 'Principal', true, now())`,
+    [branchId, businessId],
+  );
+  return { businessId, branchId };
+}
+
+/** Crea el Hawken de prueba, el negocio del catálogo y el negocio de la caja. */
 export async function createE2eFixtures() {
   await cleanupE2eData();
   await withClient(async (client) => {
     await client.query("BEGIN");
     await insertUser(client, E2E_HAWKEN, "SUPERADMIN", null);
-    const businessId = randomUUID();
-    await client.query(
-      `INSERT INTO business (id, name, slug, settings, "updatedAt")
-       VALUES ($1, 'Catálogo E2E', $2, '{}', now())`,
-      [businessId, E2E_CATALOG.slug],
-    );
-    await client.query(
-      `INSERT INTO branch (id, "businessId", name, "isDefault", "updatedAt")
-       VALUES ($1, $2, 'Principal', true, now())`,
-      [randomUUID(), businessId],
-    );
-    await insertUser(client, E2E_CATALOG.admin, "ADMIN", businessId);
-    await insertUser(client, E2E_CATALOG.seller, "SELLER", businessId);
+    const catalog = await insertBusiness(client, "Catálogo E2E", E2E_CATALOG.slug);
+    await insertUser(client, E2E_CATALOG.admin, "ADMIN", catalog.businessId);
+    await insertUser(client, E2E_CATALOG.seller, "SELLER", catalog.businessId);
+
+    const pos = await insertBusiness(client, "Caja E2E", E2E_POS.slug);
+    const sellerId = await insertUser(client, E2E_POS.seller, "SELLER", pos.businessId);
+    for (const product of E2E_POS.products) {
+      const productId = randomUUID();
+      await client.query(
+        `INSERT INTO product (id, "businessId", name, barcode, "priceCents", "costCents", stock, "updatedAt")
+         VALUES ($1, $2, $3, $4, $5, 0, 50, now())`,
+        [productId, pos.businessId, product.name, product.barcode, product.priceCents],
+      );
+      // El stock entra con su movimiento, como en la app (regla 3).
+      await client.query(
+        `INSERT INTO stock_movement (id, "businessId", "branchId", "productId", type, quantity, "stockAfter", "userId")
+         VALUES ($1, $2, $3, $4, 'INITIAL', 50, 50, $5)`,
+        [randomUUID(), pos.businessId, pos.branchId, productId, sellerId],
+      );
+    }
     await client.query("COMMIT");
   });
 }

@@ -21,3 +21,20 @@ export const E2E_CATALOG = {
     password: "clave-vendedor-cat",
   },
 };
+
+/** Negocio fijo para las pruebas de la caja, con productos con código de barras. */
+export const E2E_POS = {
+  slug: "e2e-caja",
+  seller: {
+    name: "Cajera E2E",
+    email: `cajera@${E2E_DOMAIN}`,
+    password: "clave-cajera-e2e",
+  },
+  products: [
+    { name: "Agua E2E", barcode: "7790000000011", priceCents: 100_00 },
+    { name: "Galletas E2E", barcode: "7790000000028", priceCents: 200_00 },
+    { name: "Chocolate E2E", barcode: "7790000000035", priceCents: 300_00 },
+    { name: "Yerba Caja E2E", barcode: "7790000000042", priceCents: 400_00 },
+    { name: "Café E2E", barcode: "7790000000059", priceCents: 500_00 },
+  ],
+};

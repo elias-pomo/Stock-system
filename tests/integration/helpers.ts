@@ -41,6 +41,11 @@ export async function cleanup(businessIds: string[], userIds: string[] = []) {
     where: { OR: [{ businessId: { in: businessIds } }, { user: userFilter }] },
   });
   await prisma.stockMovement.deleteMany({ where: { businessId: { in: businessIds } } });
+  await prisma.cashMovement.deleteMany({ where: { businessId: { in: businessIds } } });
+  await prisma.payment.deleteMany({ where: { sale: { businessId: { in: businessIds } } } });
+  await prisma.saleItem.deleteMany({ where: { sale: { businessId: { in: businessIds } } } });
+  await prisma.sale.deleteMany({ where: { businessId: { in: businessIds } } });
+  await prisma.cashSession.deleteMany({ where: { businessId: { in: businessIds } } });
   await prisma.purchaseItem.deleteMany({
     where: { purchase: { businessId: { in: businessIds } } },
   });

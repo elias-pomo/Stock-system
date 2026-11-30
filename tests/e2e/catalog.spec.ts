@@ -103,7 +103,7 @@ test("el vendedor ve precio y stock pero no el costo, ni en pantalla ni en la re
   page,
 }) => {
   await login(page, E2E_CATALOG.seller.email, E2E_CATALOG.seller.password);
-  await expect(page).toHaveURL(/\/stock\/consulta$/);
+  await expect(page).toHaveURL(/\/caja(\/abrir)?$/);
 
   const response = await page.goto("/stock/consulta?q=Producto importado 001");
   const html = (await response?.text()) ?? "";

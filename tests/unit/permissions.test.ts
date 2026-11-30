@@ -66,6 +66,11 @@ describe("canVoidSale", () => {
     expect(canVoidSale(admin, { ...ownToday, businessId: "b-2" })).toBe(false);
   });
 
+  it("con la caja de la venta cerrada, solo anula el admin", () => {
+    expect(canVoidSale(seller, { ...ownToday, cashSessionOpen: false })).toBe(false);
+    expect(canVoidSale(admin, { ...ownToday, cashSessionOpen: false })).toBe(true);
+  });
+
   it("Hawken no anula ventas", () => {
     expect(canVoidSale(hawken, ownToday)).toBe(false);
   });

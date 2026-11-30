@@ -88,7 +88,7 @@ test("el admin ingresa y crea un vendedor", async ({ page }) => {
 
 test("el vendedor no puede entrar a una ruta de admin", async ({ page }) => {
   await login(page, seller.email, seller.password);
-  await expect(page).toHaveURL(/\/stock\/consulta$/);
+  await expect(page).toHaveURL(/\/caja(\/abrir)?$/);
   await expect(page.getByRole("link", { name: "Usuarios" })).toHaveCount(0);
 
   await page.goto("/admin/usuarios");
