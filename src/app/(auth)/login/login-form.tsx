@@ -8,7 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 
+const LOGIN_TIMEOUT_MS = 20_000;
+
 function loginErrorMessage(status: number, message: string | undefined): string {
+  // Sin código: no hubo respuesta (se cortó la conexión o se agotó el tiempo).
+  if (!status) return "El servidor no respondió. Revisá tu conexión y probá de nuevo.";
   if (status === 401) return "El email o la contraseña no son correctos.";
   // El límite por IP de Better Auth responde en inglés; el bloqueo por cuenta ya viene en español.
   if (status === 429 && (!message || message.startsWith("Too many"))) {
@@ -28,14 +32,23 @@ export function LoginForm() {
     setPending(true);
     setError(null);
 
-    const { error: signInError } = await authClient.signIn.email({
-      email: String(form.get("email") ?? ""),
-      password: String(form.get("password") ?? ""),
-    });
-
-    if (signInError) {
+    try {
+      const { error: signInError } = await authClient.signIn.email(
+        {
+          email: String(form.get("email") ?? ""),
+          password: String(form.get("password") ?? ""),
+        },
+        // Si el servidor no responde, se corta y se avisa en vez de quedar "Ingresando…".
+        { signal: AbortSignal.timeout(LOGIN_TIMEOUT_MS) },
+      );
+      if (signInError) {
+        setPending(false);
+        setError(loginErrorMessage(signInError.status, signInError.message));
+        return;
+      }
+    } catch {
       setPending(false);
-      setError(loginErrorMessage(signInError.status, signInError.message));
+      setError("El servidor no respondió. Revisá tu conexión y probá de nuevo.");
       return;
     }
     router.replace("/inicio");

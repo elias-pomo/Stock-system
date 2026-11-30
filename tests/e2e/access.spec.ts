@@ -35,6 +35,12 @@ function formWithButton(page: Page, buttonName: string) {
   return page.locator("form").filter({ has: page.getByRole("button", { name: buttonName }) });
 }
 
+test("un email que no existe muestra error y no queda ingresando", async ({ page }) => {
+  await login(page, `noexiste-${suffix}@${E2E_DOMAIN}`, "una-clave-cualquiera");
+  await expect(page.getByText("El email o la contraseña no son correctos.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ingresar" })).toBeEnabled();
+});
+
 async function logout(page: Page) {
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page).toHaveURL(/\/login$/);
