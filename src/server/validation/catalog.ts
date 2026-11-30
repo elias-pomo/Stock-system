@@ -73,6 +73,15 @@ export const productFieldsSchema = z.object({
 
 export type ProductFields = z.output<typeof productFieldsSchema>;
 
+/** Al crear se puede cargar el stock inicial (genera un movimiento INITIAL). */
+export const createProductSchema = productFieldsSchema.extend({
+  initialStock: z
+    .union([z.string(), z.number()])
+    .optional()
+    .transform((value) => (value === undefined || value === "" ? 0 : Number(value)))
+    .pipe(quantitySchema("El stock inicial")),
+});
+
 export const updateProductSchema = productFieldsSchema.extend({
   productId: z.string().min(1),
 });

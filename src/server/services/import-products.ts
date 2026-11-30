@@ -1,5 +1,7 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
+
 import { readSheet } from "read-excel-file/node";
 
 import { Prisma } from "@/generated/prisma/client";
@@ -12,6 +14,7 @@ import {
   listCategories,
   listUsedCodes,
 } from "@/server/db/catalog";
+import { createStockMovements, getDefaultBranchId } from "@/server/db/stock";
 import { inTransaction } from "@/server/db/transaction";
 import { parseProductRows, type ImportRow, type RowError } from "@/server/import/product-rows";
 
@@ -104,9 +107,12 @@ export async function importProducts(session: AppSession, file: File): Promise<I
     const imported = await inTransaction(
       async (tx) => {
         const categoryIds = await ensureCategories(tx, businessId, parsed.newCategories);
+        const branchId = await getDefaultBranchId(tx, businessId);
         let count = 0;
         for (let i = 0; i < parsed.rows.length; i += INSERT_CHUNK) {
           const chunk = parsed.rows.slice(i, i + INSERT_CHUNK).map((row) => ({
+            id: randomUUID(),
+            stock: row.initialStock,
             name: row.name,
             barcode: row.barcode,
             sku: row.sku,
@@ -118,6 +124,21 @@ export async function importProducts(session: AppSession, file: File): Promise<I
             minStock: row.minStock,
           }));
           count += await createProductRows(tx, businessId, chunk);
+          // El stock inicial entra con su movimiento INITIAL en la misma transacción (regla 3).
+          await createStockMovements(
+            tx,
+            chunk
+              .filter((product) => product.stock > 0)
+              .map((product) => ({
+                businessId,
+                branchId,
+                productId: product.id,
+                type: "INITIAL" as const,
+                quantity: product.stock,
+                stockAfter: product.stock,
+                userId,
+              })),
+          );
         }
         await audit(
           {

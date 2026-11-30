@@ -24,8 +24,8 @@ import {
 import { inTransaction } from "@/server/db/transaction";
 import {
   createCategorySchema,
+  createProductSchema,
   listProductsSchema,
-  productFieldsSchema,
   setActiveSchema,
   updateCategorySchema,
   updateProductSchema,
@@ -34,6 +34,7 @@ import {
 
 import { audit } from "./audit";
 import { requireBusiness } from "./context";
+import { applyStockChange } from "./stock";
 
 // ─── Categorías ──────────────────────────────────────────────────────────────
 
@@ -192,11 +193,18 @@ function translateUniqueError(error: unknown): never {
 export async function createProduct(session: AppSession, input: unknown) {
   assertCan(session, "product.manage");
   const { businessId, userId } = requireBusiness(session);
-  const fields = productFieldsSchema.parse(input);
+  const { initialStock, ...fields } = createProductSchema.parse(input);
   await assertValidRelations(businessId, fields);
 
   return inTransaction(async (tx) => {
     const product = await createProductRow(tx, businessId, toProductData(fields));
+    if (initialStock > 0) {
+      await applyStockChange(
+        tx,
+        { businessId, userId },
+        { productId: product.id, quantity: initialStock, type: "INITIAL" },
+      );
+    }
     await audit(
       {
         businessId,
@@ -204,7 +212,12 @@ export async function createProduct(session: AppSession, input: unknown) {
         action: "product.create",
         entity: "product",
         entityId: product.id,
-        after: { name: product.name, priceCents: product.priceCents, barcode: product.barcode },
+        after: {
+          name: product.name,
+          priceCents: product.priceCents,
+          barcode: product.barcode,
+          initialStock,
+        },
       },
       tx,
     );

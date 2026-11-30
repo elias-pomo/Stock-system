@@ -3,7 +3,7 @@
  * Recibe las filas leídas del Excel y los códigos que ya existen en el negocio,
  * y devuelve las filas válidas y los errores por fila, sin frenar en el primer error.
  */
-import { productFieldsSchema } from "@/server/validation/catalog";
+import { createProductSchema } from "@/server/validation/catalog";
 
 export const MAX_IMPORT_ROWS = 5000;
 
@@ -16,6 +16,7 @@ export const TEMPLATE_COLUMNS = [
   { key: "price", header: "Precio", required: true },
   { key: "cost", header: "Costo", required: false },
   { key: "minStock", header: "Stock mínimo", required: false },
+  { key: "initialStock", header: "Stock inicial", required: false },
 ] as const;
 
 type ColumnKey = (typeof TEMPLATE_COLUMNS)[number]["key"];
@@ -31,6 +32,7 @@ export type ImportRow = {
   priceCents: number;
   costCents: number;
   minStock: number;
+  initialStock: number;
 };
 
 export type RowError = { rowNumber: number; messages: string[] };
@@ -116,13 +118,15 @@ export function parseProductRows(
     const price = read(row, "price");
     const cost = read(row, "cost");
     const minStock = read(row, "minStock");
-    const parsed = productFieldsSchema.safeParse({
+    const initialStock = read(row, "initialStock");
+    const parsed = createProductSchema.safeParse({
       name: cellToText(read(row, "name")),
       barcode: cellToText(read(row, "barcode")),
       sku: cellToText(read(row, "sku")),
       price: typeof price === "number" ? price : cellToText(price),
       cost: typeof cost === "number" ? cost : cellToText(cost),
       minStock: typeof minStock === "number" ? minStock : cellToText(minStock),
+      initialStock: typeof initialStock === "number" ? initialStock : cellToText(initialStock),
     });
 
     if (!parsed.success) {
@@ -182,6 +186,7 @@ export function parseProductRows(
       priceCents: parsed.data.price,
       costCents: parsed.data.cost,
       minStock: parsed.data.minStock,
+      initialStock: parsed.data.initialStock,
     });
   }
 

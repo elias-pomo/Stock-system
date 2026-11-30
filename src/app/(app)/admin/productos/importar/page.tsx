@@ -32,8 +32,8 @@ async function ImportContent() {
       <CardHeader>
         <CardTitle>1. Descargá la plantilla</CardTitle>
         <CardDescription>
-          Nombre y Precio son obligatorios. Si una categoría no existe, se crea sola. El stock
-          inicial se carga más adelante, desde la pantalla de stock.
+          Nombre y Precio son obligatorios. Si una categoría no existe, se crea sola. La columna
+          Stock inicial carga la cantidad que tenés hoy.
         </CardDescription>
       </CardHeader>
       <CardContent>

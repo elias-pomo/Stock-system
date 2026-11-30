@@ -17,6 +17,7 @@ function productInput(formData: FormData) {
     price: formData.get("price") ?? "",
     cost: formData.get("cost") ?? "",
     minStock: formData.get("minStock") ?? "",
+    initialStock: formData.get("initialStock") ?? "",
   };
 }
 

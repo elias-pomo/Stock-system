@@ -12,7 +12,7 @@ const INSTRUCTIONS = [
   "3. Precio y Costo van en pesos, con IVA incluido. Podés escribir 1234,50 o 1234.50.",
   "4. Código de barras y Código interno no se pueden repetir dentro de tu negocio.",
   "5. Si la Categoría no existe, se crea sola al importar.",
-  "6. El stock inicial se carga más adelante, desde la pantalla de stock.",
+  "6. Stock inicial es la cantidad que tenés hoy. Si lo dejás vacío, el producto arranca en 0.",
   `7. Máximo ${MAX_IMPORT_ROWS} productos por archivo.`,
   "",
   "Al subir el archivo vas a ver una vista previa con los errores por fila antes de confirmar.",

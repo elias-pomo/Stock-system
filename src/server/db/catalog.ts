@@ -196,7 +196,15 @@ export async function updateProductRow(
   return count === 1;
 }
 
-export async function createProductRows(db: DbClient, businessId: string, rows: ProductData[]) {
+/**
+ * Alta masiva. `stock` solo se usa junto con los movimientos INITIAL que crea el llamador
+ * en la misma transacción (ver services/import-products.ts).
+ */
+export async function createProductRows(
+  db: DbClient,
+  businessId: string,
+  rows: (ProductData & { id?: string; stock?: number })[],
+) {
   const { count } = await db.product.createMany({
     data: rows.map((row) => ({ ...row, businessId })),
   });

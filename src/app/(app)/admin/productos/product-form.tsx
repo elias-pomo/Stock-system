@@ -71,6 +71,15 @@ export function ProductForm({ categories, initial }: Props) {
         inputMode="numeric"
         hint="Avisa cuando el stock llega a este número."
       />
+      {!isEdit && (
+        <Field
+          label="Stock inicial"
+          name="initialStock"
+          defaultValue="0"
+          inputMode="numeric"
+          hint="Cantidad que tenés hoy. Después se cambia con compras o ajustes."
+        />
+      )}
       <Field
         label="Precio de venta ($)"
         name="price"
