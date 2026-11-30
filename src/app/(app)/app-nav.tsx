@@ -18,14 +18,22 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   SUPERADMIN: [{ href: "/plataforma", label: "Negocios" }],
   ADMIN: [
     { href: "/admin", label: "Inicio" },
+    { href: "/caja", label: "Caja" },
+    { href: "/admin/ventas", label: "Ventas" },
+    { href: "/admin/cajas", label: "Cajas" },
     { href: "/admin/productos", label: "Productos" },
     { href: "/admin/categorias", label: "Categorías" },
     { href: "/admin/stock", label: "Stock" },
     { href: "/admin/compras", label: "Compras" },
     { href: "/admin/proveedores", label: "Proveedores" },
     { href: "/admin/usuarios", label: "Usuarios" },
+    { href: "/admin/configuracion", label: "Configuración" },
   ],
-  SELLER: [{ href: "/stock/consulta", label: "Consulta de stock" }],
+  SELLER: [
+    { href: "/caja", label: "Caja" },
+    { href: "/caja/ventas", label: "Mis ventas de hoy" },
+    { href: "/stock/consulta", label: "Consulta de stock" },
+  ],
 };
 
 export async function AppNav() {

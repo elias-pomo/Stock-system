@@ -8,7 +8,7 @@ import { requirePageUser } from "@/server/auth/session";
 const HOME_BY_ROLE: Record<Role, string> = {
   SUPERADMIN: "/plataforma",
   ADMIN: "/admin",
-  SELLER: "/stock/consulta",
+  SELLER: "/caja",
 };
 
 export default function HomeRedirectPage() {

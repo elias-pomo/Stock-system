@@ -72,3 +72,32 @@
     @apply font-heading tracking-tight;
   }
 }
+
+/* Impresión del ticket: solo se imprime lo que está dentro de .print-area. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    color: #000;
+    background: #fff;
+  }
+  /* Papel angosto (impresora térmica de 80 mm). */
+  .print-area.print-narrow {
+    width: 72mm;
+    font-size: 11px;
+  }
+  .no-print {
+    display: none !important;
+  }
+  @page {
+    margin: 6mm;
+  }
+}
