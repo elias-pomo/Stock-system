@@ -12,23 +12,24 @@ Un local comercial hoy anota ventas y stock en cuaderno, Excel o de memoria. Con
 
 ## Decisiones tomadas (12/11/2026)
 
-| Tema                | Decisión                                                                              |
-| ------------------- | ------------------------------------------------------------------------------------- |
-| Entrega             | Una sola plataforma en la nube, con los datos de cada negocio aislados                |
-| Conexión            | Funciona solo con internet                                                            |
-| Facturación         | Ticket interno no fiscal. Sin ARCA en la v1                                           |
-| Sucursales          | Un local por negocio. El modelo queda preparado para sumar sucursales                 |
-| Productos           | Por unidad. Sin talles, colores ni venta por peso                                     |
-| Dispositivo de caja | PC con teclado y lector de códigos USB. Debe poder abrirse en celular                 |
-| Caja                | Medios de pago, apertura y cierre, fiado, descuentos y promos                         |
-| Stock               | Compras y proveedores, alertas de mínimo, importación desde Excel, ajustes con motivo |
-| Perfiles            | Hawken, admin y vendedor                                                              |
-| Métricas            | Ventas por período, productos y rotación, ganancia y margen, vendedores y horarios    |
-| Ticket              | En pantalla, imprimible como PDF con la impresora común                               |
-| Anulaciones         | El vendedor puede anular sus propias ventas del día; el admin, cualquiera             |
-| Alta de negocios    | La hace Hawken desde su panel                                                         |
-| Stack               | Next.js y PostgreSQL                                                                  |
-| Negocio piloto      | Todavía no hay. Se construye con datos demo                                           |
+| Tema                | Decisión                                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Entrega             | Una sola plataforma en la nube, con los datos de cada negocio aislados                                                       |
+| Conexión            | Funciona solo con internet                                                                                                   |
+| Facturación         | Ticket interno no fiscal. Sin ARCA en la v1                                                                                  |
+| Sucursales          | Un local por negocio. El modelo queda preparado para sumar sucursales                                                        |
+| Productos           | Por unidad. Sin talles, colores ni venta por peso                                                                            |
+| Dispositivo de caja | PC con teclado y lector de códigos USB. Debe poder abrirse en celular                                                        |
+| Caja                | Medios de pago, apertura y cierre, fiado, descuentos y promos                                                                |
+| Stock               | Compras y proveedores, alertas de mínimo, importación desde Excel, ajustes con motivo                                        |
+| Perfiles            | Hawken, admin y vendedor                                                                                                     |
+| Métricas            | Ventas por período, productos y rotación, ganancia y margen, vendedores y horarios                                           |
+| Ticket              | En pantalla, imprimible como PDF con la impresora común                                                                      |
+| Anulaciones         | El vendedor puede anular sus propias ventas del día; el admin, cualquiera                                                    |
+| Alta de negocios    | La hace Hawken desde su panel                                                                                                |
+| Stack               | Next.js y PostgreSQL                                                                                                         |
+| Negocio piloto      | Todavía no hay. Se construye con datos demo                                                                                  |
+| Identidad visual    | Marca propia, sobria pero viva y actual, con la firma "por Hawken". Paleta provisoria en `src/styles/theme.css` (30/11/2026) |
 
 ## Perfiles
 

@@ -59,7 +59,23 @@ Autenticación, hosting y librerías de gráficos, Excel y PDF se definen en la 
 
 ## Comandos
 
-Completar en la Fase 0, cuando exista el proyecto: instalar, levantar en local, migrar la base, cargar datos demo, lint, tipos, pruebas y build.
+Gestor de paquetes: npm. Node 24 (`.nvmrc`).
+
+- Instalar: `npm install` (genera también el cliente de Prisma).
+- Levantar en local: `npm run dev` → http://localhost:3000. Necesita `.env` (copiar de `.env.example`).
+- Verificar la conexión con la base: `npm run db:check`.
+- Migrar la base: `npm run db:migrate` (desarrollo) y `npm run db:deploy` (producción).
+- Cargar datos demo: `npm run db:seed`.
+- Lint: `npm run lint`. Tipos: `npm run typecheck`. Formato: `npm run format`.
+- Pruebas: `npm run test` (Vitest) y `npm run test:e2e` (Playwright; la primera vez `npx playwright install chromium`).
+- Todo junto antes de un commit: `npm run check`.
+- Build: `npm run build`.
+
+Notas:
+
+- Prisma 7: la URL de la base no va en `schema.prisma` sino en `prisma.config.ts`. El cliente generado vive en `src/generated/prisma` (no se versiona) y solo se usa desde `src/server/db/`.
+- npm 12 bloquea los scripts de instalación de las dependencias. Los permitidos están en `allowScripts` de `package.json`; al actualizar esbuild o Prisma hay que aprobar la versión nueva con `npm install-scripts approve <paquete>`.
+- Next.js 16 trae su documentación en `node_modules/next/dist/docs/`; consultala antes de usar una API (ver `AGENTS.md`).
 
 ## Convenciones de código
 

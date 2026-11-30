@@ -4,22 +4,19 @@ Decisiones que todavía no tomó Elias. Claude Code no las resuelve por su cuent
 
 ## Decisiones abiertas
 
-| #   | Tema                         | Opción A (recomendada)                                               | Opción B                                                                                                                      | Se necesita en                    |
-| --- | ---------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| 1   | Nombre del sistema y dominio | Lo define Elias                                                      | Lo define Elias                                                                                                               | Fase 0 (textos), Fase 7 (dominio) |
-| 2   | Identidad visual             | Marca propia y sobria para el producto, con la firma "por Hawken"    | Usar la identidad de Hawken tal cual                                                                                          | Fase 0 (tema), Fase 4 (caja)      |
-| 3   | Hosting                      | Vercel en plan pago: es el camino más directo para Next.js           | Cloudflare Workers, donde ya está el dominio de Hawken: más barato, pero requiere un adaptador y más configuración con Prisma | Fase 0                            |
-| 4   | Librería de autenticación    | Better Auth                                                          | Auth.js                                                                                                                       | Fase 1                            |
-| 5   | Cómo se calcula el costo     | Costo de la última compra                                            | Promedio ponderado de las compras                                                                                             | Fase 3                            |
-| 6   | IVA                          | Precios finales con IVA incluido, sin discriminar                    | Guardar la alícuota por producto y discriminar                                                                                | Fase 2                            |
-| 7   | Redondeo en efectivo         | Sin redondeo                                                         | Redondeo configurable por negocio (a $10, $50 o $100)                                                                         | Fase 4                            |
-| 8   | Modelo de cobro al negocio   | Abono mensual único                                                  | Planes según cantidad de usuarios o productos                                                                                 | Fase 7                            |
-| 9   | Gráficos                     | Recharts                                                             | Otra librería que proponga Claude Code con su motivo                                                                          | Fase 6                            |
-| 10  | Lectura y escritura de Excel | La librería que proponga Claude Code en la fase, con una alternativa | —                                                                                                                             | Fase 2                            |
+| #   | Tema                         | Opción A (recomendada)                                               | Opción B                                              | Se necesita en                    |
+| --- | ---------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------- |
+| 1   | Nombre del sistema y dominio | Lo define Elias                                                      | Lo define Elias                                       | Fase 0 (textos), Fase 7 (dominio) |
+| 4   | Librería de autenticación    | Better Auth                                                          | Auth.js                                               | Fase 1                            |
+| 5   | Cómo se calcula el costo     | Costo de la última compra                                            | Promedio ponderado de las compras                     | Fase 3                            |
+| 6   | IVA                          | Precios finales con IVA incluido, sin discriminar                    | Guardar la alícuota por producto y discriminar        | Fase 2                            |
+| 7   | Redondeo en efectivo         | Sin redondeo                                                         | Redondeo configurable por negocio (a $10, $50 o $100) | Fase 4                            |
+| 8   | Modelo de cobro al negocio   | Abono mensual único                                                  | Planes según cantidad de usuarios o productos         | Fase 7                            |
+| 9   | Gráficos                     | Recharts                                                             | Otra librería que proponga Claude Code con su motivo  | Fase 6                            |
+| 10  | Lectura y escritura de Excel | La librería que proponga Claude Code en la fase, con una alternativa | —                                                     | Fase 2                            |
 
 Notas:
 
-- **Hosting.** El plan gratuito de Vercel no permite uso comercial, por eso la opción A es el plan pago. Verificar precios y límites vigentes de las dos opciones antes de elegir.
 - **Autenticación.** Verificar en la documentación actual de las dos librerías el soporte para email y contraseña, roles y límite de intentos antes de elegir.
 
 ## Preguntas sin responder

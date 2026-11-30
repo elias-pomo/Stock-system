@@ -15,16 +15,18 @@ PostgreSQL (Neon)
 
 ## Stack
 
-| Capa          | Elección                                     | Motivo                                                  |
-| ------------- | -------------------------------------------- | ------------------------------------------------------- |
-| Framework     | Next.js con App Router y TypeScript estricto | Frontend y backend en un solo proyecto                  |
-| Base de datos | PostgreSQL en Neon                           | Transacciones para venta y stock; consultas de reportes |
-| ORM           | Prisma                                       | Esquema tipado y migraciones versionadas                |
-| Interfaz      | Tailwind CSS y shadcn/ui                     | Componentes accesibles y editables                      |
-| Validación    | Zod                                          | Mismo esquema para formularios y servidor               |
-| Pruebas       | Vitest y Playwright                          | Lógica y flujos completos                               |
+| Capa          | Elección                                                                                     | Motivo                                                                                           |
+| ------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Framework     | Next.js con App Router y TypeScript estricto                                                 | Frontend y backend en un solo proyecto                                                           |
+| Base de datos | PostgreSQL en Neon                                                                           | Transacciones para venta y stock; consultas de reportes                                          |
+| ORM           | Prisma                                                                                       | Esquema tipado y migraciones versionadas                                                         |
+| Interfaz      | Tailwind CSS y shadcn/ui                                                                     | Componentes accesibles y editables                                                               |
+| Validación    | Zod                                                                                          | Mismo esquema para formularios y servidor                                                        |
+| Pruebas       | Vitest y Playwright                                                                          | Lógica y flujos completos                                                                        |
+| Hosting       | Vercel: plan gratuito (Hobby) mientras no haya clientes; plan Pro al sumar el primer negocio | Camino más directo para Next.js. El plan gratuito no permite uso comercial (decidido 30/11/2026) |
+| Paquetes      | npm                                                                                          | Viene con Node; sin herramientas extra                                                           |
 
-A definir en su fase (ver `06-pendientes.md`): autenticación, hosting, gráficos, lectura de Excel.
+A definir en su fase (ver `06-pendientes.md`): autenticación, gráficos, lectura de Excel.
 
 ## Multi-tenant
 
@@ -120,7 +122,8 @@ Transacción que marca la venta como anulada, crea movimientos de stock inversos
 - Tres entornos: local, pruebas (preview) y producción, cada uno con su base.
 - Cada cambio pasa por lint, tipos y pruebas antes de publicarse (CI en GitHub Actions).
 - Las migraciones se aplican de forma automática al publicar y nunca se editan una vez aplicadas.
-- El hosting se decide en la Fase 0 (ver `06-pendientes.md`).
+- Hosting en Vercel, conectado al repo de GitHub: cada push a `main` publica en producción y cada rama genera una URL de pruebas (preview).
+- Antes de publicar el primer negocio real se pasa de Vercel Hobby a Vercel Pro.
 
 ## Preparado para después
 
