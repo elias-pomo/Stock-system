@@ -1,5 +1,7 @@
-// Esquema de la base. Las tablas se agregan desde la Fase 1 (ver docs/03-modelo-de-datos.md).
+// Esquema de la base (ver docs/03-modelo-de-datos.md).
 // La URL de conexión no va acá: se configura en prisma.config.ts.
+// Las tablas User, Session, Account, Verification y RateLimit las usa Better Auth:
+// sus campos base salen de `npx auth@1.7.29 generate` y no se renombran.
 
 generator client {
   provider = "prisma-client"
@@ -8,4 +10,158 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ─── Plataforma ──────────────────────────────────────────────────────────────
+
+enum BusinessStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum Role {
+  SUPERADMIN
+  ADMIN
+  SELLER
+}
+
+model Business {
+  id            String         @id @default(cuid())
+  name          String
+  slug          String         @unique
+  status        BusinessStatus @default(ACTIVE)
+  timezone      String         @default("America/Argentina/Tucuman")
+  currency      String         @default("ARS")
+  // Configuración validada con businessSettingsSchema (src/server/validation/business.ts)
+  settings      Json           @default("{}")
+  ticketCounter Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  branches  Branch[]
+  users     User[]
+  auditLogs AuditLog[]
+
+  @@map("business")
+}
+
+model Branch {
+  id         String   @id @default(cuid())
+  businessId String
+  name       String
+  address    String?
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id])
+
+  @@index([businessId])
+  @@map("branch")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  role             Role
+  // Nulo solo para SUPERADMIN (Hawken)
+  businessId       String?
+  active           Boolean   @default(true)
+  lastLoginAt      DateTime?
+  // Límite de intentos: 5 fallidos seguidos bloquean la cuenta 15 minutos
+  failedLoginCount Int       @default(0)
+  lockedUntil      DateTime?
+
+  business  Business?  @relation(fields: [businessId], references: [id])
+  sessions  Session[]
+  accounts  Account[]
+  auditLogs AuditLog[]
+
+  @@index([businessId])
+  @@map("user")
+}
+
+// Solo se agrega: nunca se edita ni se borra.
+model AuditLog {
+  id         String   @id @default(cuid())
+  businessId String?
+  userId     String?
+  action     String
+  entity     String
+  entityId   String?
+  before     Json?
+  after      Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  business Business? @relation(fields: [businessId], references: [id])
+  user     User?     @relation(fields: [userId], references: [id])
+
+  @@index([businessId, createdAt])
+  @@map("audit_log")
+}
+
+// ─── Better Auth ─────────────────────────────────────────────────────────────
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  // Hash de la contraseña (providerId = "credential")
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
 }
