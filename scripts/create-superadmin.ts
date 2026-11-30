@@ -32,8 +32,12 @@ async function main() {
       `SUPERADMIN_PASSWORD no es válida: ${parsedPassword.error.issues[0]?.message ?? ""}`,
     );
   }
+  // Muestra a qué base se conecta (solo el nombre del servidor, nunca la clave) para no crear
+  // el usuario en desarrollo creyendo que es producción.
+  const host = databaseHost();
+  console.log(`Base de datos: ${host}`);
   if (await prisma.user.findUnique({ where: { email } })) {
-    throw new Error(`Ya existe un usuario con el email ${email}.`);
+    throw new Error(`Ya existe un usuario con el email ${email} en ${host}.`);
   }
 
   const passwordHash = await hashPassword(parsedPassword.data);
@@ -61,7 +65,15 @@ async function main() {
     });
     return created;
   });
-  console.log(`Listo: se creó el usuario Hawken ${user.email}.`);
+  console.log(`Listo: se creó el usuario Hawken ${user.email} en ${host}.`);
+}
+
+function databaseHost(): string {
+  try {
+    return new URL(process.env.DATABASE_URL ?? "").hostname.split(".")[0] || "(desconocida)";
+  } catch {
+    return "(DATABASE_URL no es una URL válida)";
+  }
 }
 
 main()
