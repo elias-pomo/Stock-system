@@ -118,13 +118,23 @@ Turno de caja de un usuario. `branchId`, `userId`, `openedAt`, `openingCents`, `
 
 ### CashMovement
 
-Ingreso o retiro de efectivo que no es venta. `cashSessionId`, `type` (IN, OUT), `amountCents`, `reason`, `userId`.
+Movimiento de efectivo que no es venta. `cashSessionId`, `type` (IN, OUT, REFUND), `amountCents` (siempre positivo), `reason`, `saleId` (solo REFUND), `userId`. Solo se agrega: no se edita ni se borra.
+
+- REFUND es la devolución en efectivo al anular una venta: sale de la caja de la venta si sigue abierta; si ya cerró, de la caja abierta del admin que anula.
+- Un retiro no puede superar el efectivo esperado en la caja.
+- Cada usuario tiene como máximo una caja abierta (lo garantiza el servicio con un bloqueo por usuario). Una venta en curso comparte el bloqueo de la caja, así que la caja no se cierra a la mitad de una venta.
 
 ## Ventas
 
 ### Sale
 
-`ticketNumber` (correlativo por negocio), `cashSessionId`, `branchId`, `sellerId`, `customerId` (opcional), `subtotalCents`, `discountCents`, `totalCents`, `status` (COMPLETED, VOIDED), `voidedAt`, `voidedById`, `voidReason`.
+`ticketNumber` (correlativo por negocio), `clientRequestId`, `cashSessionId`, `branchId`, `sellerId`, `customerId` (opcional, se agrega en la Fase 5), `subtotalCents`, `discountCents`, `totalCents`, `status` (COMPLETED, VOIDED), `voidedAt`, `voidedById`, `voidReason`.
+
+- `clientRequestId` lo genera la caja en cada intento de cobro y es único por negocio: si el mismo cobro llega dos veces, se devuelve la venta ya creada.
+- `subtotalCents` es la suma de los ítems con su descuento; `discountCents` es el descuento a toda la venta; `totalCents` = subtotal − descuento.
+- El servidor recalcula precios, descuentos y total con los datos de la base: lo que manda el navegador no tiene precios.
+- El tope de descuento del vendedor se aplica sobre la suma de los ítems sin descuentos (Business.settings, por defecto 10%).
+- El número de ticket se asigna dentro de la transacción de la venta: si la venta falla, no se pierde un número.
 
 Reservados para ARCA, sin uso en la v1: `fiscalType`, `fiscalPointOfSale`, `fiscalNumber`, `cae`, `caeDueDate`.
 

@@ -22,15 +22,17 @@ La identidad visual es propia y provisoria (ver `01-producto.md`): colores y tip
 
 ### Caja (vendedor y admin)
 
-| Pantalla                | Ruta                | Contenido                              |
-| ----------------------- | ------------------- | -------------------------------------- |
-| Abrir caja              | `/caja/abrir`       | Monto inicial                          |
-| Venta                   | `/caja`             | Carrito, búsqueda, cobro               |
-| Mis ventas del día      | `/caja/ventas`      | Lista, detalle, reimprimir, anular     |
-| Movimientos de efectivo | `/caja/movimientos` | Ingresos y retiros con motivo          |
-| Cerrar caja             | `/caja/cerrar`      | Esperado, contado, diferencia, nota    |
-| Consulta de stock       | `/stock/consulta`   | Buscar producto, ver precio y cantidad |
-| Clientes                | `/clientes`         | Saldo, cobrar una deuda, crear cliente |
+| Pantalla                | Ruta                | Contenido                                            |
+| ----------------------- | ------------------- | ---------------------------------------------------- |
+| Abrir caja              | `/caja/abrir`       | Monto inicial                                        |
+| Venta                   | `/caja`             | Carrito, búsqueda, cobro                             |
+| Mis ventas del día      | `/caja/ventas`      | Lista con total del día                              |
+| Detalle de una venta    | `/ventas/[id]`      | Ticket, reimprimir, anular con motivo                |
+| Movimientos de efectivo | `/caja/movimientos` | Ingresos y retiros con motivo                        |
+| Cerrar caja             | `/caja/cerrar`      | Arqueo ciego: se informa lo contado y una nota       |
+| Resultado del cierre    | `/caja/cierre/[id]` | Esperado, contado, diferencia y detalle del efectivo |
+| Consulta de stock       | `/stock/consulta`   | Buscar producto, ver precio y cantidad               |
+| Clientes                | `/clientes`         | Saldo, cobrar una deuda, crear cliente               |
 
 ### Administración (admin)
 
@@ -107,7 +109,9 @@ Los atajos solo funcionan dentro de la pantalla de venta y se muestran en una ay
 - Sin stock suficiente: aviso con la cantidad disponible; no agrega más de lo que hay, salvo que el negocio permita vender sin stock.
 - Otro vendedor vendió la última unidad: el error aparece al confirmar, con el ítem marcado.
 - Sin caja abierta: lleva a Abrir caja.
-- Se cortó internet: aviso fijo de "Sin conexión", el carrito no se pierde y Cobrar queda deshabilitado hasta que vuelva.
+- Se cortó internet: aviso fijo de "Sin conexión", el carrito no se pierde (se guarda en el navegador, también si se recarga la página) y Cobrar queda deshabilitado hasta que vuelva.
+- El precio y el stock de lo que está en el carrito se actualizan cada 30 segundos; si cambió un precio, se avisa.
+- Si el cobro no tuvo respuesta, se puede volver a cobrar sin riesgo: el mismo intento no crea dos ventas.
 - Doble clic en Confirmar: no genera dos ventas (el botón se bloquea y el servidor rechaza el duplicado).
 - Fiado por encima del límite: bloquea y dice cuánto margen le queda al cliente.
 

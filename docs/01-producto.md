@@ -58,6 +58,7 @@ Un local comercial hoy anota ventas y stock en cuaderno, Excel o de memoria. Con
 | Vender y cobrar                                | No     | Sí             | Sí                                  |
 | Aplicar descuento manual                       | No     | Sí             | Sí, hasta el tope que fije el admin |
 | Anular una venta                               | No     | Sí, cualquiera | Solo propias y del día              |
+| Ver todas las ventas y los cierres de caja     | No     | Sí             | Solo sus ventas del día             |
 | Vender fiado y registrar pagos de clientes     | No     | Sí             | Sí                                  |
 | Crear y editar clientes y su límite de fiado   | No     | Sí             | Solo crear                          |
 | Crear promociones                              | No     | Sí             | No                                  |
@@ -89,6 +90,18 @@ Hawken no vende ni abre cajas: cuando entra a un negocio lo hace en modo soporte
 - Promociones: porcentaje por producto o categoría, precio por cantidad y NxM (por ejemplo 2x1).
 - Ticket en pantalla, imprimible o descargable como PDF.
 - Anulación con motivo: devuelve el stock y revierte el cobro.
+
+Decisiones de la Fase 4 (confirmadas 30/11/2026):
+
+- El admin también vende y abre su propia caja. Cada usuario abre su caja; no hay cajas compartidas.
+- Sin redondeo en efectivo: el vuelto se calcula exacto.
+- Por defecto no se vende sin stock; el admin lo puede habilitar en Configuración.
+- Tope de descuento del vendedor: arranca en 10% y lo cambia el admin. El admin no tiene tope.
+- Cierre con arqueo ciego: se informa lo contado y recién después se ve lo esperado y la diferencia.
+- Anular devuelve el stock y saca de la caja el efectivo cobrado. Si la caja de la venta ya cerró, solo anula el admin y la devolución sale de su caja abierta.
+- Los medios de pago solo se registran: no hay conexión con bancos, posnet ni billeteras.
+- El ticket lleva la leyenda "Comprobante no válido como factura". Se imprime desde el navegador en A4 o en papel angosto (80 mm).
+- La cuenta corriente (fiado), los clientes y las promociones llegan en la Fase 5.
 
 ### Clientes y fiado
 

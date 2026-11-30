@@ -4,12 +4,11 @@ Decisiones que todavía no tomó Elias. Claude Code no las resuelve por su cuent
 
 ## Decisiones abiertas
 
-| #   | Tema                         | Opción A (recomendada) | Opción B                                              | Se necesita en                    |
-| --- | ---------------------------- | ---------------------- | ----------------------------------------------------- | --------------------------------- |
-| 1   | Nombre del sistema y dominio | Lo define Elias        | Lo define Elias                                       | Fase 0 (textos), Fase 7 (dominio) |
-| 7   | Redondeo en efectivo         | Sin redondeo           | Redondeo configurable por negocio (a $10, $50 o $100) | Fase 4                            |
-| 8   | Modelo de cobro al negocio   | Abono mensual único    | Planes según cantidad de usuarios o productos         | Fase 7                            |
-| 9   | Gráficos                     | Recharts               | Otra librería que proponga Claude Code con su motivo  | Fase 6                            |
+| #   | Tema                         | Opción A (recomendada) | Opción B                                             | Se necesita en                    |
+| --- | ---------------------------- | ---------------------- | ---------------------------------------------------- | --------------------------------- |
+| 1   | Nombre del sistema y dominio | Lo define Elias        | Lo define Elias                                      | Fase 0 (textos), Fase 7 (dominio) |
+| 8   | Modelo de cobro al negocio   | Abono mensual único    | Planes según cantidad de usuarios o productos        | Fase 7                            |
+| 9   | Gráficos                     | Recharts               | Otra librería que proponga Claude Code con su motivo | Fase 6                            |
 
 Notas:
 
@@ -28,15 +27,9 @@ Si alguno no es correcto, se corrige antes de la fase indicada.
 | Supuesto                                                                                                      | Fase                              |
 | ------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | Hawken puede ver y modificar datos de cualquier negocio en modo soporte, y cada entrada queda en la auditoría | Posterior (no entra en la Fase 1) |
-| El admin también puede vender y abrir su propia caja                                                          | 4                                 |
 | El vendedor ve cantidades exactas de stock, pero nunca costos                                                 | 2                                 |
 | El vendedor puede crear clientes, pero no cambiar su límite de fiado                                          | 5                                 |
-| Cada usuario abre su propia caja; no hay cajas compartidas entre vendedores                                   | 4                                 |
-| Por defecto no se puede vender sin stock; el admin puede habilitarlo                                          | 4                                 |
-| Si la caja de una venta ya cerró, solo el admin puede anularla                                                | 4                                 |
 | Las promociones no se acumulan entre sí; se aplica la más conveniente para el cliente                         | 5                                 |
-| El ticket lleva la leyenda "Comprobante no válido como factura"                                               | 4                                 |
-| Los medios de pago solo se registran: no hay conexión con bancos, posnet ni billeteras                        | 4                                 |
 
 ## Riesgos a tener presentes
 
