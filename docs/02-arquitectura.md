@@ -15,18 +15,19 @@ PostgreSQL (Neon)
 
 ## Stack
 
-| Capa          | Elección                                                                                     | Motivo                                                                                           |
-| ------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Framework     | Next.js con App Router y TypeScript estricto                                                 | Frontend y backend en un solo proyecto                                                           |
-| Base de datos | PostgreSQL en Neon                                                                           | Transacciones para venta y stock; consultas de reportes                                          |
-| ORM           | Prisma                                                                                       | Esquema tipado y migraciones versionadas                                                         |
-| Interfaz      | Tailwind CSS y shadcn/ui                                                                     | Componentes accesibles y editables                                                               |
-| Validación    | Zod                                                                                          | Mismo esquema para formularios y servidor                                                        |
-| Pruebas       | Vitest y Playwright                                                                          | Lógica y flujos completos                                                                        |
-| Hosting       | Vercel: plan gratuito (Hobby) mientras no haya clientes; plan Pro al sumar el primer negocio | Camino más directo para Next.js. El plan gratuito no permite uso comercial (decidido 30/11/2026) |
-| Paquetes      | npm                                                                                          | Viene con Node; sin herramientas extra                                                           |
+| Capa          | Elección                                                                                     | Motivo                                                                                                        |
+| ------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Framework     | Next.js con App Router y TypeScript estricto                                                 | Frontend y backend en un solo proyecto                                                                        |
+| Base de datos | PostgreSQL en Neon                                                                           | Transacciones para venta y stock; consultas de reportes                                                       |
+| ORM           | Prisma                                                                                       | Esquema tipado y migraciones versionadas                                                                      |
+| Interfaz      | Tailwind CSS y shadcn/ui                                                                     | Componentes accesibles y editables                                                                            |
+| Validación    | Zod                                                                                          | Mismo esquema para formularios y servidor                                                                     |
+| Pruebas       | Vitest y Playwright                                                                          | Lógica y flujos completos                                                                                     |
+| Hosting       | Vercel: plan gratuito (Hobby) mientras no haya clientes; plan Pro al sumar el primer negocio | Camino más directo para Next.js. El plan gratuito no permite uso comercial (decidido 30/11/2026)              |
+| Autenticación | Better Auth 1.7                                                                              | Email y contraseña, límite de intentos y roles; la mantiene el mismo equipo que Auth.js (decidido 30/11/2026) |
+| Paquetes      | npm                                                                                          | Viene con Node; sin herramientas extra                                                                        |
 
-A definir en su fase (ver `06-pendientes.md`): autenticación, gráficos, lectura de Excel.
+A definir en su fase (ver `06-pendientes.md`): gráficos, lectura de Excel.
 
 ## Multi-tenant
 
@@ -39,11 +40,13 @@ A definir en su fase (ver `06-pendientes.md`): autenticación, gráficos, lectur
 
 ## Autenticación y sesión
 
-- Ingreso con email y contraseña. Sin registro público: los usuarios los crea Hawken o el admin.
-- La sesión guarda `userId`, `businessId` y `role`. Se lee solo en el servidor.
-- Contraseñas con hash seguro (lo resuelve la librería de autenticación; no se implementa a mano).
-- Límite de intentos de ingreso y cierre de sesión por inactividad configurable.
-- Negocio suspendido: sus usuarios no pueden entrar y ven un mensaje con el contacto de Hawken.
+- Ingreso con email y contraseña con Better Auth (`src/server/auth/auth.ts`). Sin registro público (`disableSignUp`): los usuarios los crean Hawken o el admin desde los servicios del servidor.
+- La sesión es una cookie `HttpOnly` con un token guardado en la tabla `Session`. `getSessionState` (`src/server/auth/session.ts`) la valida contra la base en cada pedido y arma `userId`, `businessId` y `role`. Se lee solo en el servidor.
+- Contraseñas con hash de Better Auth (`hashPassword`); no se implementa a mano.
+- Límite de intentos: 5 fallidos seguidos bloquean la cuenta 15 minutos, y además hay un límite por IP (10 por minuto). Todo intento queda en la auditoría.
+- Cierre por inactividad: `sessionTimeoutMinutes` de cada negocio (por defecto 480, un turno).
+- Negocio suspendido: sus usuarios no pueden entrar, se cierran sus sesiones y ven el contacto de Hawken. Usuario desactivado: no puede entrar y se cierran sus sesiones.
+- Con `cacheComponents` de Next.js 16, la sesión se lee dentro de un `<Suspense>`; las páginas protegidas llaman a `requirePageUser(roles)` y las acciones a `requireSession()` + `assertCan`.
 - Modo soporte: Hawken entra a un negocio sin conocer contraseñas; cada entrada queda en la auditoría.
 
 ## Permisos

@@ -26,22 +26,24 @@ npx playwright install chromium
 
 ## Comandos
 
-| Comando              | Qué hace                                              |
-| -------------------- | ----------------------------------------------------- |
-| `npm run dev`        | Levanta el proyecto en local                          |
-| `npm run build`      | Build de producción                                   |
-| `npm run start`      | Sirve el build de producción                          |
-| `npm run lint`       | ESLint                                                |
-| `npm run typecheck`  | Revisión de tipos de TypeScript                       |
-| `npm run format`     | Formatea todo con Prettier                            |
-| `npm run test`       | Pruebas de lógica (Vitest)                            |
-| `npm run test:e2e`   | Pruebas de punta a punta (Playwright, sobre el build) |
-| `npm run check`      | Formato, lint, tipos y pruebas de lógica, todo junto  |
-| `npm run db:check`   | Verifica la conexión con la base                      |
-| `npm run db:migrate` | Crea y aplica una migración en desarrollo             |
-| `npm run db:deploy`  | Aplica las migraciones pendientes (producción)        |
-| `npm run db:seed`    | Carga los datos demo                                  |
-| `npm run db:studio`  | Abre Prisma Studio para ver la base                   |
+| Comando                     | Qué hace                                              |
+| --------------------------- | ----------------------------------------------------- |
+| `npm run dev`               | Levanta el proyecto en local                          |
+| `npm run build`             | Build de producción                                   |
+| `npm run start`             | Sirve el build de producción                          |
+| `npm run lint`              | ESLint                                                |
+| `npm run typecheck`         | Revisión de tipos de TypeScript                       |
+| `npm run format`            | Formatea todo con Prettier                            |
+| `npm run test`              | Pruebas de lógica (Vitest)                            |
+| `npm run test:integration`  | Pruebas de aislamiento e ingreso contra la base       |
+| `npm run test:e2e`          | Pruebas de punta a punta (Playwright, sobre el build) |
+| `npm run check`             | Formato, lint, tipos y pruebas de lógica, todo junto  |
+| `npm run db:check`          | Verifica la conexión con la base                      |
+| `npm run db:migrate`        | Crea y aplica una migración en desarrollo             |
+| `npm run db:deploy`         | Aplica las migraciones pendientes (producción)        |
+| `npm run db:seed`           | Carga los datos demo                                  |
+| `npm run create-superadmin` | Crea un usuario Hawken (ver `CLAUDE.md`)              |
+| `npm run db:studio`         | Abre Prisma Studio para ver la base                   |
 
 ## Estructura
 

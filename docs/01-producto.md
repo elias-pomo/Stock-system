@@ -29,6 +29,9 @@ Un local comercial hoy anota ventas y stock en cuaderno, Excel o de memoria. Con
 | Alta de negocios    | La hace Hawken desde su panel                                                                                                |
 | Stack               | Next.js y PostgreSQL                                                                                                         |
 | Negocio piloto      | Todavía no hay. Se construye con datos demo                                                                                  |
+| Usuarios            | Cada usuario pertenece a un solo negocio (confirmado 30/11/2026)                                                             |
+| Moneda y horario    | Pesos argentinos y zona horaria de Tucumán por defecto (confirmado 30/11/2026)                                               |
+| Hawken              | No vende ni abre cajas (confirmado 30/11/2026)                                                                               |
 | Identidad visual    | Marca propia, sobria pero viva y actual, con la firma "por Hawken". Paleta provisoria en `src/styles/theme.css` (30/11/2026) |
 
 ## Perfiles

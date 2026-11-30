@@ -12,7 +12,31 @@ jobs:
   check:
     name: Lint, tipos y pruebas
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+
+    # Base PostgreSQL temporal: se crea vacía en cada corrida y se borra al terminar.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: stock_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Valores solo para el CI: no son secretos reales.
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/stock_test
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/stock_test
+      BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      BETTER_AUTH_URL: http://localhost:3000
+
     steps:
       - uses: actions/checkout@v7
 
@@ -23,6 +47,9 @@ jobs:
 
       - name: Instalar dependencias
         run: npm ci
+
+      - name: Aplicar migraciones
+        run: npm run db:deploy
 
       - name: Formato
         run: npm run format:check
@@ -35,6 +62,9 @@ jobs:
 
       - name: Pruebas de lógica
         run: npm run test
+
+      - name: Pruebas de integración (aislamiento e ingreso)
+        run: npm run test:integration
 
       - name: Instalar navegador para Playwright
         run: npx playwright install --with-deps chromium

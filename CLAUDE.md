@@ -65,9 +65,10 @@ Gestor de paquetes: npm. Node 24 (`.nvmrc`).
 - Levantar en local: `npm run dev` → http://localhost:3000. Necesita `.env` (copiar de `.env.example`).
 - Verificar la conexión con la base: `npm run db:check`.
 - Migrar la base: `npm run db:migrate` (desarrollo) y `npm run db:deploy` (producción).
-- Cargar datos demo: `npm run db:seed`.
+- Cargar datos demo: `npm run db:seed` (negocio "Kiosco Demo" con `admin@demo.local` y `vendedor@demo.local`; clave `SEED_DEMO_PASSWORD`, en local `demo12345`).
+- Crear el primer usuario Hawken: `SUPERADMIN_PASSWORD="..." npm run create-superadmin -- --email x@y.com --name "Nombre"`.
 - Lint: `npm run lint`. Tipos: `npm run typecheck`. Formato: `npm run format`.
-- Pruebas: `npm run test` (Vitest) y `npm run test:e2e` (Playwright; la primera vez `npx playwright install chromium`).
+- Pruebas: `npm run test` (lógica, Vitest), `npm run test:integration` (aislamiento e ingreso contra la base de `DATABASE_URL`; crean y borran sus propios datos) y `npm run test:e2e` (Playwright sobre el build; la primera vez `npx playwright install chromium`).
 - Todo junto antes de un commit: `npm run check`.
 - Build: `npm run build`.
 

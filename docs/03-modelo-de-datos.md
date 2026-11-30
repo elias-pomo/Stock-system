@@ -29,7 +29,19 @@ Sucursal. La v1 crea una por negocio (`isDefault = true`). `name`, `address`.
 
 ### User
 
-`email` (único global), `name`, `passwordHash`, `role` (SUPERADMIN, ADMIN, SELLER), `businessId` (nulo para SUPERADMIN), `active`, `lastLoginAt`.
+`email` (único global), `name`, `role` (SUPERADMIN, ADMIN, SELLER), `businessId` (nulo para SUPERADMIN), `active`, `lastLoginAt`, `failedLoginCount`, `lockedUntil`. Además los campos que pide Better Auth: `emailVerified`, `image`.
+
+- La contraseña no está en `User`: su hash se guarda en `Account` (`providerId = "credential"`), como lo maneja Better Auth (decidido 30/11/2026).
+- `failedLoginCount` y `lockedUntil` implementan el límite de intentos: 5 fallidos seguidos bloquean la cuenta 15 minutos.
+
+### Tablas de Better Auth
+
+Las usa la librería de autenticación. Sus campos salen de `npx auth@1.7.29 generate` y no se renombran.
+
+- `Session`: `token` (único), `userId`, `expiresAt`, `ipAddress`, `userAgent`. `updatedAt` funciona como "última actividad" para el cierre por inactividad.
+- `Account`: credencial de cada usuario (`providerId`, `accountId`, `password` con hash).
+- `Verification`: códigos temporales (no se usa en la v1).
+- `RateLimit`: contador de pedidos por IP para limitar intentos de ingreso.
 
 ### AuditLog
 
