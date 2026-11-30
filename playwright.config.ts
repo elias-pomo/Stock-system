@@ -14,11 +14,15 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // Crea el usuario Hawken de prueba y borra los datos e2e al terminar.
+  globalSetup: "./tests/e2e/support/global-setup.ts",
+  globalTeardown: "./tests/e2e/support/global-teardown.ts",
   // Las pruebas corren contra el build de producción, igual que en el hosting.
   webServer: {
     command: `npm run build && npm run start -- --port ${PORT}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    env: { BETTER_AUTH_URL: baseURL },
   },
 });
